@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Creation Request — G2G</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#f4f5f7;--white:#ffffff;--border:#e2e4e9;--border-focus:#e3001b;
+    --accent:#e3001b;--accent-hover:#c40017;--accent-light:#fff0f0;
+    --text:#1a1a2e;--muted:#8a8fa8;--label:#4a4f6a;
+    --success:#00a86b;--warning:#f59e0b;
+    --radius:10px;
+    --shadow:0 1px 3px rgba(0,0,0,0.08),0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md:0 4px 12px rgba(0,0,0,0.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;min-height:100vh;padding:32px 16px 80px;}
+  .container{max-width:720px;margin:0 auto;}
+  .hidden{display:none!important;}
+  .header{background:#e3001b;border-radius:var(--radius);padding:20px 28px;margin-bottom:16px;box-shadow:var(--shadow);display:flex;align-items:center;gap:20px;}
+  .logo{width:44px;height:44px;background:rgba(255,255,255,.2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;color:white;font-size:18px;letter-spacing:-1px;flex-shrink:0;}
+  .header-text h1{font-size:18px;font-weight:700;color:#fff;margin-bottom:2px;}
+  .header-text p{font-size:13px;color:rgba(255,255,255,.65);}
+  .progress-wrap{margin-bottom:16px;}
+  .progress-steps{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;}
+  .pstep{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);}
+  .pstep-num{width:24px;height:24px;border-radius:50%;background:var(--white);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--muted);flex-shrink:0;}
+  .pstep.active .pstep-num{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .pstep.done .pstep-num{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .pstep.active{color:var(--text);font-weight:600;}
+  .pstep-arrow{color:var(--muted);font-size:12px;}
+  .progress-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s ease;}
+  .card{background:var(--white);border-radius:var(--radius);padding:24px 28px;margin-bottom:12px;box-shadow:var(--shadow);border:1px solid var(--border);transition:border-color .2s,box-shadow .2s;}
+  .card:focus-within{border-color:rgba(227,0,27,.25);box-shadow:var(--shadow-md);}
+  .card-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px;}
+  .card-icon{width:36px;height:36px;border-radius:8px;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+  .card-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:2px;}
+  .card-desc{font-size:12px;color:var(--muted);line-height:1.5;}
+  .required{color:var(--accent);margin-left:2px;}
+  .optional-tag{font-size:10px;font-weight:500;color:var(--muted);background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:middle;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .field-block{display:flex;flex-direction:column;}
+  .field-label{font-size:12px;font-weight:600;color:var(--label);margin-bottom:5px;display:block;}
+  input[type="text"],input[type="email"],input[type="url"]{width:100%;background:var(--white);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Inter',sans-serif;font-size:14px;padding:10px 14px;outline:none;transition:border-color .15s,box-shadow .15s;}
+  input:focus{border-color:var(--border-focus);box-shadow:0 0 0 3px rgba(227,0,27,.1);}
+  input::placeholder{color:var(--muted);font-weight:300;}
+  input.field-error{border-color:var(--accent);}
+  .field-err-msg{font-size:11px;color:var(--accent);margin-top:4px;display:none;}
+  .identity-note{margin-top:12px;padding:9px 12px;background:#fffbeb;border-left:3px solid var(--warning);border-radius:0 6px 6px 0;font-size:11px;color:#92640a;line-height:1.6;}
+  .verify-pending{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:11px;font-weight:600;color:#92640a;background:#fff9e6;border:1px solid #fde68a;border-radius:20px;padding:4px 10px;}
+  .divider{border:none;border-top:1px solid var(--border);margin:16px 0;}
+  .layer-grid{display:flex;flex-wrap:wrap;gap:8px;}
+  .layer-btn{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-weight:500;color:var(--label);cursor:pointer;transition:all .15s;user-select:none;font-family:'Inter',sans-serif;}
+  .layer-btn:hover{border-color:var(--accent);background:var(--accent-light);color:var(--accent);}
+  .layer-btn.selected{border-color:var(--accent);background:var(--accent-light);color:var(--accent);}
+  .layer-btn .lb-check{width:16px;height:16px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;}
+  .layer-btn.selected .lb-check{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .selection-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+  .sel-tag{display:inline-flex;align-items:center;gap:5px;background:var(--accent-light);color:var(--accent);border:1px solid rgba(227,0,27,.2);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:500;}
+  .continue-btn{width:100%;background:var(--accent);color:#fff;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;border:none;border-radius:var(--radius);padding:14px;cursor:pointer;transition:all .2s;margin-top:4px;}
+  .continue-btn:hover{background:var(--accent-hover);box-shadow:0 4px 14px rgba(227,0,27,.25);}
+  .continue-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;}
+  .tabs-container{background:var(--white);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;margin-bottom:12px;}
+  .tab-bar{display:flex;border-bottom:1px solid var(--border);overflow-x:auto;background:var(--bg);}
+  .tab-bar::-webkit-scrollbar{height:3px;}
+  .tab-bar::-webkit-scrollbar-thumb{background:var(--border);}
+  .tab-item{flex-shrink:0;padding:12px 18px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;background:none;border-top:none;border-left:none;border-right:none;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:6px;}
+  .tab-item:hover{color:var(--text);}
+  .tab-item.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600;background:var(--white);}
+  .tab-item.submitted{color:var(--success);}
+  .tab-item.submitted::after{content:'✓';font-size:11px;color:var(--success);}
+  .tab-content{padding:24px 28px;}
+  .options-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;}
+  .options-grid.single-col{grid-template-columns:1fr;}
+  .option{display:flex;align-items:center;gap:10px;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;padding:10px 14px;cursor:pointer;transition:all .15s;font-size:13px;font-weight:500;color:var(--label);user-select:none;}
+  .option:hover{border-color:var(--accent);background:var(--accent-light);color:var(--accent);}
+  .option.selected{border-color:var(--accent);background:var(--accent-light);color:var(--accent);}
+  .option input[type="radio"],.option input[type="checkbox"]{width:15px;height:15px;accent-color:var(--accent);flex-shrink:0;cursor:pointer;}
+  .dropdown-container{position:relative;width:100%;}
+  .dropdown-input{width:100%;background:var(--white);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Inter',sans-serif;font-size:14px;padding:10px 14px;outline:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:40px;}
+  .dropdown-input:hover{border-color:var(--accent);}
+  .dropdown-list{position:absolute;top:100%;left:0;right:0;background:var(--white);border:1px solid var(--border);border-top:none;border-radius:0 0 8px 8px;max-height:220px;overflow-y:auto;z-index:1000;box-shadow:var(--shadow-md);display:none;}
+  .dropdown-list.active{display:block;}
+  .dropdown-item{padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--bg);font-size:13px;color:var(--text);}
+  .dropdown-item:last-child{border-bottom:none;}
+  .dropdown-item:hover{background:var(--accent-light);color:var(--accent);}
+  .dropdown-item.hidden-item{display:none;}
+  .dropdown-search{padding:8px 14px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--white);}
+  .dropdown-search input{width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-family:'Inter',sans-serif;font-size:13px;outline:none;}
+  .dropdown-search input:focus{border-color:var(--border-focus);}
+  .dropdown-tag{display:inline-flex;align-items:center;gap:5px;background:var(--accent-light);color:var(--accent);border-radius:4px;padding:3px 8px;margin:2px;font-size:12px;font-weight:500;}
+  .dropdown-tag-remove{cursor:pointer;font-weight:700;}
+  .dropdown-tag-remove:hover{opacity:.7;}
+  .dropdown-tags-wrapper{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:36px;padding:5px 8px;}
+  .cross-region-toggle{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--label);background:var(--white);border:1.5px solid var(--border);border-radius:8px;padding:6px 12px;transition:all .15s;user-select:none;}
+  .cross-region-toggle:hover{border-color:var(--accent);background:var(--accent-light);color:var(--accent);}
+  .cross-region-toggle.active{border-color:var(--accent);background:var(--accent-light);color:var(--accent);}
+  .cross-region-toggle input[type="checkbox"]{width:14px;height:14px;accent-color:var(--accent);cursor:pointer;}
+  .tier-block{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;}
+  .tier-block-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .tier-label{font-size:12px;font-weight:600;color:var(--label);}
+  .btn-add{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;background:var(--bg);color:var(--accent);border:1.5px dashed rgba(227,0,27,.35);border-radius:8px;padding:9px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;margin-top:8px;transition:all .15s;}
+  .btn-add:hover{background:var(--accent-light);border-color:var(--accent);}
+  .btn-remove{background:#fff5f5;color:#e3001b;border:1px solid #fecaca;border-radius:6px;padding:6px 8px;font-size:14px;cursor:pointer;transition:all .15s;line-height:1;flex-shrink:0;}
+  .btn-remove:hover{background:#fee2e2;}
+  .key-toggle-row{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;margin-bottom:14px;cursor:pointer;transition:all .15s;user-select:none;width:fit-content;}
+  .key-toggle-row:hover{border-color:var(--accent);background:var(--accent-light);}
+  .key-toggle-row.active{border-color:var(--accent);background:var(--accent-light);}
+  .key-toggle-row input[type="checkbox"]{width:15px;height:15px;accent-color:var(--accent);cursor:pointer;}
+  .key-toggle-label{font-size:13px;font-weight:600;color:var(--label);}
+  .key-toggle-row.active .key-toggle-label{color:var(--accent);}
+  .key-note{font-size:11px;color:var(--muted);margin-top:-6px;margin-bottom:14px;padding:7px 12px;background:#fffbeb;border-left:3px solid var(--warning);border-radius:0 6px 6px 0;line-height:1.5;}
+  .denom-col-headers{display:grid;grid-template-columns:1fr 1fr 1fr 80px;gap:8px;margin-bottom:6px;padding:0 2px;overflow:visible;}
+  .denom-col-headers span{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;}
+  .denom-rows-wrap{transition:opacity .2s;}
+  .denom-rows-wrap.locked{opacity:.38;pointer-events:none;}
+  .denom-list{display:flex;flex-direction:column;gap:8px;}
+  .denom-row{display:grid;grid-template-columns:1fr 1fr 1fr 80px;gap:8px;align-items:center;}
+  .denom-sel-wrap{position:relative;}
+  .denom-sel-wrap select{width:100%;appearance:none;-webkit-appearance:none;background:var(--white);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;padding:9px 28px 9px 12px;outline:none;cursor:pointer;}
+  .denom-sel-wrap select:focus{border-color:var(--border-focus);box-shadow:0 0 0 3px rgba(227,0,27,.1);}
+  .denom-sel-wrap::after{content:'▾';position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--muted);pointer-events:none;}
+  .denom-ds-text{width:100%;background:var(--white);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;padding:9px 12px;outline:none;}
+  .denom-ds-text:focus{border-color:var(--border-focus);box-shadow:0 0 0 3px rgba(227,0,27,.1);}
+  .denom-amt{font-size:13px!important;padding:9px 12px!important;margin:0!important;}
+  .apply-all-label{display:flex;align-items:center;gap:3px;font-size:.65rem;color:var(--muted);cursor:pointer;white-space:nowrap;font-weight:500;overflow:visible;line-height:1.2;}
+  .apply-all-label input{width:12px;height:12px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;}
+  .ref-url-input-wrap{position:relative;flex:1;}
+  .ref-url-input-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;pointer-events:none;color:var(--muted);}
+  .ref-url-input{width:100%;padding:10px 14px 10px 32px!important;}
+  .ref-url-pill{display:flex;align-items:center;gap:8px;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;padding:7px 10px;}
+  .ref-url-pill-text{font-size:12px;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ref-url-pill-rm{background:none;border:none;cursor:pointer;color:var(--muted);font-size:16px;line-height:1;transition:color .15s;flex-shrink:0;}
+  .ref-url-pill-rm:hover{color:var(--accent);}
+  .ref-err-msg{display:none;font-size:11px;color:#a32d2d;margin-top:4px;}
+  .ref-required-hint{display:none;margin-top:8px;padding:8px 10px;background:var(--accent-light);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;font-size:11px;color:#712b13;line-height:1.5;}
+  .ref-upload-zone{border:1.5px dashed rgba(227,0,27,.35);border-radius:8px;padding:20px 16px;text-align:center;cursor:pointer;transition:background .15s,border-color .15s;position:relative;}
+  .ref-upload-zone:hover,.ref-upload-zone.drag{background:var(--accent-light);border-color:var(--accent);}
+  .ref-upload-zone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+  .ref-img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px;}
+  .ref-img-item{border:1.5px solid var(--border);border-radius:8px;overflow:hidden;position:relative;}
+  .ref-img-item img{width:100%;height:80px;object-fit:cover;display:block;background:var(--bg);}
+  .ref-img-item-rm{position:absolute;top:4px;right:4px;background:white;border:1px solid var(--border);border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;color:var(--muted);line-height:1;}
+  .ref-img-item-rm:hover{color:var(--accent);}
+  .ref-opt-hint{margin-top:8px;padding:7px 10px;background:var(--bg);border-left:3px solid var(--border);border-radius:0 6px 6px 0;font-size:11px;color:var(--muted);line-height:1.5;}
+  .cp-note{font-size:12px;color:#047857;background:#ecfdf5;border-left:3px solid #10b981;padding:8px 12px;border-radius:0 6px 6px 0;margin-top:8px;line-height:1.5;}
+  .sub-options{margin-top:10px;padding:12px;background:var(--bg);border-radius:8px;border:1px solid var(--border);}
+  .sub-options-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+  .sub-options-grid{display:flex;gap:8px;flex-wrap:wrap;}
+  .tab-submit-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:20px;margin-top:8px;border-top:1px solid var(--border);flex-wrap:wrap;}
+  .tab-progress-info{font-size:12px;color:var(--muted);}
+  .tab-submit-btn{padding:12px 28px;background:var(--accent);color:#fff;font-family:'Inter',sans-serif;font-size:14px;font-weight:700;border:none;border-radius:var(--radius);cursor:pointer;transition:all .2s;}
+  .tab-submit-btn:hover{background:var(--accent-hover);box-shadow:0 4px 14px rgba(227,0,27,.25);}
+  .tab-submit-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;}
+  .tab-submitted-banner{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .tab-submitted-banner-text{font-size:14px;font-weight:600;color:var(--success);}
+  .tab-submitted-banner-sub{font-size:12px;color:#166534;margin-top:2px;}
+  .next-tab-btn{padding:10px 20px;background:var(--white);border:1.5px solid var(--border);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;color:var(--label);cursor:pointer;transition:all .15s;}
+  .next-tab-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .done-card{background:var(--white);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);padding:40px 28px;text-align:center;}
+  .done-icon{font-size:48px;margin-bottom:16px;}
+  .done-title{font-size:20px;font-weight:700;color:var(--text);margin-bottom:8px;}
+  .done-sub{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:24px;}
+  .done-restart{padding:12px 28px;background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius);font-family:'Inter',sans-serif;font-size:14px;font-weight:600;color:var(--label);cursor:pointer;transition:all .15s;}
+  .done-restart:hover{border-color:var(--accent);color:var(--accent);}
+  .back-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:var(--white);border:1px solid var(--border);border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;color:var(--label);cursor:pointer;transition:all .15s;margin-bottom:12px;}
+  .back-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .sr-tooltip-wrap{position:relative;display:inline-flex;align-items:center;margin-left:4px;}
+  .sr-tooltip-icon{font-size:12px;color:var(--muted);cursor:default;line-height:1;}
+  .sr-tooltip-wrap:hover .sr-tooltip-icon{color:var(--accent);}
+  .sr-tooltip-box{display:none;position:absolute;right:0;top:calc(100% + 8px);width:220px;background:#1a1a2e;color:#fff;font-size:11px;font-weight:400;line-height:1.6;padding:9px 11px;border-radius:7px;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:9999;pointer-events:none;white-space:normal;}
+  .sr-tooltip-box::before{content:'';position:absolute;top:-5px;right:9px;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:5px solid #1a1a2e;}
+  .sr-tooltip-wrap:hover .sr-tooltip-box{display:block;}
+  .sr-tooltip-box.tip-left{left:0;right:auto;}
+  .sr-tooltip-box.tip-left::before{left:9px;right:auto;}
+  .gc-platform-wrap{position:relative;width:100%;}
+  .gc-platform-wrap select{width:100%;appearance:none;-webkit-appearance:none;background:var(--white);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Inter',sans-serif;font-size:14px;padding:10px 36px 10px 14px;outline:none;cursor:pointer;transition:border-color .15s;}
+  .gc-platform-wrap select:focus{border-color:var(--border-focus);box-shadow:0 0 0 3px rgba(227,0,27,.1);}
+  .gc-platform-wrap::after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted);pointer-events:none;}
+  /* Edit banner */
+  .edit-banner{display:flex;align-items:flex-start;gap:12px;background:#fffbeb;border:1.5px solid #f59e0b;border-radius:var(--radius);padding:14px 18px;margin-bottom:12px;}
+  .fi-flagged{border-color:#f59e0b!important;box-shadow:0 0 0 3px rgba(245,158,11,.18)!important;background:#fffdf7!important;}
+  .fi-flagged-note{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:4px;padding:3px 7px;margin-bottom:5px;}
+  input:disabled,select:disabled,textarea:disabled{opacity:0.45;cursor:not-allowed;background:var(--bg)!important;}
+  /* Field locked state */
+  .field-locked-section{opacity:.42;pointer-events:none;user-select:none;}
+  /* ── Resubmit mode: CSS-level lock on entire tabContent ─────────────────────
+     Cascade locks ALL elements — including ones created AFTER applyFieldLocking runs.
+     fl-unlocked class on an element (or its parent) overrides the lock. */
+  #tabContent.form-locked input:not([type=submit]):not(.tab-submit-btn):not(.fl-unlocked),
+  #tabContent.form-locked select:not(.fl-unlocked),
+  #tabContent.form-locked textarea:not(.fl-unlocked){pointer-events:none!important;opacity:.45!important;cursor:not-allowed!important;background:var(--bg)!important;user-select:none!important;}
+  #tabContent.form-locked input[type=file]:not(.fl-unlocked){pointer-events:none!important;}
+  #tabContent.form-locked .btn-add:not(.fl-unlocked),
+  #tabContent.form-locked .btn-remove:not(.fl-unlocked),
+  #tabContent.form-locked .ref-upload-zone:not(.fl-unlocked),
+  #tabContent.form-locked .dropdown-input:not(.fl-unlocked),
+  #tabContent.form-locked .dropdown-container:not(.fl-unlocked),
+  #tabContent.form-locked .dropdown-tags-wrapper:not(.fl-unlocked),
+  #tabContent.form-locked .cross-region-toggle:not(.fl-unlocked),
+  #tabContent.form-locked .ref-url-pill-rm:not(.fl-unlocked){pointer-events:none!important;opacity:.4!important;}
+  #tabContent.form-locked .denom-rows-wrap:not(.fl-unlocked){pointer-events:none!important;opacity:.38!important;}
+  /* Unlock overrides — direct element */
+  #tabContent.form-locked input.fl-unlocked,
+  #tabContent.form-locked select.fl-unlocked,
+  #tabContent.form-locked textarea.fl-unlocked{pointer-events:auto!important;opacity:1!important;cursor:text!important;background:var(--white)!important;user-select:auto!important;}
+  /* Unlock overrides — elements inside an unlocked container */
+  #tabContent.form-locked .fl-unlocked input,
+  #tabContent.form-locked .fl-unlocked select,
+  #tabContent.form-locked .fl-unlocked textarea{pointer-events:auto!important;opacity:1!important;cursor:text!important;background:var(--white)!important;user-select:auto!important;}
+  #tabContent.form-locked .fl-unlocked .btn-add,
+  #tabContent.form-locked .fl-unlocked .btn-remove,
+  #tabContent.form-locked .fl-unlocked .ref-upload-zone,
+  #tabContent.form-locked .fl-unlocked .dropdown-input,
+  #tabContent.form-locked .fl-unlocked .dropdown-container,
+  #tabContent.form-locked .fl-unlocked .dropdown-tags-wrapper,
+  #tabContent.form-locked .fl-unlocked .cross-region-toggle,
+  #tabContent.form-locked .fl-unlocked .ref-url-pill-rm{pointer-events:auto!important;opacity:1!important;}
+  #tabContent.form-locked .fl-unlocked .denom-rows-wrap{pointer-events:auto!important;opacity:1!important;}
+  /* Submit button always active */
+  #tabContent.form-locked .tab-submit-btn{pointer-events:auto!important;opacity:1!important;cursor:pointer!important;}
+  @media(max-width:520px){
+    .two-col{grid-template-columns:1fr;}
+    .denom-row{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;}
+    .denom-col-headers{display:none;}
+    .options-grid{grid-template-columns:1fr 1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo">G2G</div>
+    <div class="header-text">
+      <h1>Product Creation Request</h1>
+      <p>Submit new product listings for BD team review</p>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-steps">
+      <div class="pstep active" id="pstep1"><div class="pstep-num">1</div><span>User information</span></div>
+      <div class="pstep-arrow">›</div>
+      <div class="pstep" id="pstep2"><div class="pstep-num">2</div><span>Select products</span></div>
+      <div class="pstep-arrow">›</div>
+      <div class="pstep" id="pstep3"><div class="pstep-num">3</div><span>Fill forms</span></div>
+      <div class="pstep-arrow">›</div>
+      <div class="pstep" id="pstep4"><div class="pstep-num">4</div><span>Done</span></div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:8%"></div></div>
+  </div>
+
+  <!-- STEP 1: User Information -->
+  <div id="step1Wrap">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">👤</div>
+        <div>
+          <div class="card-title">User Information <span class="required">*</span></div>
+          <div class="card-desc">Enter your G2G registered details. These apply to all your submissions in this session.</div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="field-block">
+          <label class="field-label">G2G Username <span class="required">*</span></label>
+          <input type="text" id="sellerUsername" placeholder="e.g. seller_abc123">
+          <div class="field-err-msg" id="usernameErr">Please enter your G2G username</div>
+        </div>
+        <div class="field-block">
+          <label class="field-label">Registered Email <span class="required">*</span></label>
+          <input type="email" id="sellerEmail" placeholder="e.g. seller@email.com">
+          <div class="field-err-msg" id="emailErr">Please enter a valid email address</div>
+        </div>
+      </div>
+      <div class="verify-pending">⏳ Live verification coming soon — ensure details match your G2G account</div>
+      <div class="identity-note">Your username and email will be used to notify you of each request's status. Make sure these match your registered G2G seller account exactly.</div>
+      <div style="height:16px;"></div>
+      <button class="continue-btn" onclick="goToStep2()">Continue to product selection →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Select Products -->
+  <div id="step2Wrap" class="hidden">
+    <button class="back-btn" onclick="backToStep1()">← Back</button>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">🗂️</div>
+        <div>
+          <div class="card-title">Product Type <span class="required">*</span></div>
+          <div class="card-desc">Select one or more product types you want to list</div>
+        </div>
+      </div>
+      <div class="layer-grid" id="l1Grid">
+        <button class="layer-btn" onclick="toggleLayer(1,this,'Digital Products')"><span class="lb-check"></span>Digital Products</button>
+        <button class="layer-btn" onclick="toggleLayer(1,this,'Rent Time Services')"><span class="lb-check"></span>Rent Time Services</button>
+      </div>
+    </div>
+    <div class="card hidden" id="l2Card">
+      <div class="card-header">
+        <div class="card-icon">📂</div>
+        <div>
+          <div class="card-title">Category <span class="required">*</span></div>
+          <div class="card-desc">Select all categories that apply</div>
+        </div>
+      </div>
+      <div class="layer-grid" id="l2Grid"></div>
+    </div>
+    <div class="card hidden" id="l3Card">
+      <div class="card-header">
+        <div class="card-icon">🏷️</div>
+        <div>
+          <div class="card-title">Product <span class="required">*</span></div>
+          <div class="card-desc">Select the specific products you want to list. Each will become a separate form tab.</div>
+        </div>
+      </div>
+      <div class="layer-grid" id="l3Grid"></div>
+    </div>
+    <div class="card hidden" id="selSummaryCard">
+      <div class="card-header">
+        <div class="card-icon">✅</div>
+        <div>
+          <div class="card-title">Your selection</div>
+          <div class="card-desc">You will fill one form per product below</div>
+        </div>
+      </div>
+      <div class="selection-tags" id="selectionTags"></div>
+      <div style="height:16px;"></div>
+      <button class="continue-btn" id="continueToIdentityBtn" disabled onclick="goToStep3()">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div id="step3Wrap" class="hidden">
+    <button class="back-btn" id="step3BackBtn" onclick="backToStep2()">← Back to product selection</button>
+    <!-- Edit banner (hidden by default, shown in resubmit mode) -->
+    <div class="edit-banner hidden" id="editBanner"></div>
+    <div style="margin-bottom:12px;padding:10px 14px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <span>Submitting as <strong style="color:var(--text)" id="identitySummary"></strong></span>
+      <span id="tabProgressSummary" style="color:var(--muted);"></span>
+    </div>
+    <div class="tabs-container">
+      <div class="tab-bar" id="tabBar"></div>
+      <div class="tab-content" id="tabContent"></div>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div id="step4Wrap" class="hidden">
+    <div class="done-card">
+      <div class="done-icon">🎉</div>
+      <div class="done-title" id="doneTitle">All requests submitted!</div>
+      <div class="done-sub" id="doneSummaryText"></div>
+      <div id="doneRefBox" class="hidden" style="margin:16px auto 0;max-width:380px;background:#f4f7ff;border:1px solid #c7d6f7;border-radius:8px;padding:12px 16px;font-size:13px;color:#374151;text-align:left;"></div>
+      <button class="done-restart" onclick="resetAll()">Submit another request</button>
+    </div>
+  </div>
+</div>
+<script>
+var SCRIPT_URL='https://script.google.com/macros/s/AKfycbzWMRr34s08mgfRliKfFUKwvp6QiHSmewYTapN63Z7Ok64TKe1pDUNkTdoYkLCNVKgceg/exec';
+var CONFIG_URL='https://raw.githubusercontent.com/fightiger23/Product_request/main/config.json';
+
+// ── URL PARAMS (resubmit mode) ────────────────────────────────────────────────
+var _urlP=new URLSearchParams(window.location.search);
+var resubmitSid=_urlP.get('resubmit')||'';
+var resubmitToken=_urlP.get('token')||'';
+var resubmitFlagged=(_urlP.get('flagged')||'').split('|').map(function(f){return f.trim();}).filter(Boolean);
+
+// ── PRODUCT CLASSIFICATIONS ───────────────────────────────────────────────────
+var SECONDARY_PRODS=['Game Account','Game Boosting','Game Coins','Game Items','Game Skins'];
+var GPGC_PRODS=['Game Coaching','Game Pal'];
+function isSecondaryProd(p){return SECONDARY_PRODS.indexOf(p)>-1;}
+function isGPGCProd(p){return GPGC_PRODS.indexOf(p)>-1;}
+
+var TREE={
+  'Digital Products':{
+    'Gaming':['Game Account','Game Boosting','Game Coins','Game Items','Game Skins','Game Top Up & Gift Cards'],
+    'Software & Apps':['AI & Tools','Ebooks','Live Streaming & Social','Video & Music'],
+    'Retail':['Dining & Food','eCommerce','Education','Fashion','Travel & Transport'],
+    'Payment & Stable Coins':['eWallet & Prepaid'],
+    'Telco':['Mobile Credit Reload & Plans','Travel eSIM']
+  },
+  'Rent Time Services':{'Gaming':['Game Coaching','Game Pal']}
+};
+var DELIVERY_MAP={
+  'Game Account':{type:'game',methods:['Game Account']},
+  'Game Boosting':{type:'game',methods:['Game Boosting']},
+  'Game Coins':{type:'game',methods:['Game Coins']},
+  'Game Items':{type:'game',methods:['Game Items']},
+  'Game Skins':{type:'game',methods:['Game Skins']},
+  'Game Top Up & Gift Cards':{type:'giftcard',methods:['Activation Links','Gift Cards','Platform Engagement','Direct Top Up','Manual Top Up']},
+  'AI & Tools':{type:'giftcard',methods:['Account','Activation Links','Gift Cards','Platform Engagement','Direct Top Up','Manual Top Up']},
+  'Ebooks':{type:'giftcard',methods:['Account','Activation Links','Gift Cards','Platform Engagement','Direct Top Up','Manual Top Up']},
+  'Live Streaming & Social':{type:'giftcard',methods:['Account','Activation Links','Gift Cards','Platform Engagement','Direct Top Up','Manual Top Up']},
+  'Video & Music':{type:'giftcard',methods:['Account','Activation Links','Gift Cards','Platform Engagement','Direct Top Up','Manual Top Up']},
+  'Dining & Food':{type:'giftcard',methods:['Activation Links','Gift Cards','Platform Engagement','Direct Top Up','Manual Top Up']},
+  'eCommerce':{type:'giftcard',methods:['Activation Links','Gift Cards','Platform Engagement','Direct Top Up','Manual Top Up']},
+  'Education':{type:'giftcard',methods:['Activation Links','Gift Cards','Platform Engagement','Direct Top Up','Manual Top Up']},
+  'Fashion':{type:'giftcard',methods:['Activation Links','Gift Cards','Platform Engagement','Direct Top Up','Manual Top Up']},
+  'Travel & Transport':{type:'giftcard',methods:['Activation Links','Gift Cards','Platform Engagement','Direct Top Up','Manual Top Up']},
+  'eWallet & Prepaid':{type:'giftcard',methods:['Activation Links','Gift Cards','Platform Engagement','Direct Top Up','Manual Top Up']},
+  'Mobile Credit Reload & Plans':{type:'giftcard',methods:['Activation Links','Gift Cards','Platform Engagement','Direct Top Up','Manual Top Up']},
+  'Travel eSIM':{type:'giftcard',methods:['Activation Links','Gift Cards','Platform Engagement','Direct Top Up','Manual Top Up']},
+  'Game Coaching':{type:'renttime',methods:['Game Coaching']},
+  'Game Pal':{type:'renttime',methods:['Game Pal']}
+};
+
+var formConfig=null,configLoaded=false;
+function getMarketFromUrl(){var p=new URLSearchParams(window.location.search);return p.get('market')||'main-market';}
+function loadFormConfig(cb){
+  fetch(CONFIG_URL+'?t='+Date.now()).then(function(r){return r.json();}).then(function(cfg){
+    formConfig=cfg;var market=getMarketFromUrl();
+    var cards=null;
+    if(cfg.markets&&cfg.markets[market])cards=cfg.markets[market].cards;
+    else if(cfg.cards)cards=cfg.cards;
+    if(cards){var dc=cards.find(function(c){return c.id==='delivery';});
+      if(dc&&dc.optionsByTrigger)Object.keys(dc.optionsByTrigger).forEach(function(p){if(DELIVERY_MAP[p])DELIVERY_MAP[p].methods=dc.optionsByTrigger[p].slice();});}
+    configLoaded=true;if(cb)cb();
+  }).catch(function(){configLoaded=true;if(cb)cb();});
+}
+
+var datasetMap={
+  'Currency':['AUD','BRL','CAD','CHF','CNY','EUR','GBP','IDR','INR','JPY','KRW','MYR','PHP','SGD','THB','USD','VND','AED','HKD','TWD'],
+  'Duration':['Days','Months'],
+  'Game Currency':['Gold','Coins','Gems','Diamonds','Crystals','Oneiric Shard','VP','Points','Credits','Tokens','V-Bucks','Robux'],
+  'Others':null
+};
+
+var selL1=[],selL2=[],selL3=[],activeTab=0,submittedTabs=[],tabStates={};
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function toggleLayer(layer,btn,val){
+  btn.classList.toggle('selected');
+  var arr=layer===1?selL1:layer===2?selL2:selL3;
+  var idx=arr.indexOf(val);if(idx>-1)arr.splice(idx,1);else arr.push(val);
+  btn.querySelector('.lb-check').textContent=btn.classList.contains('selected')?'✓':'';
+  if(layer===1){selL2=[];selL3=[];renderL2();}
+  if(layer===2){selL3=[];renderL3();}
+  if(layer===3)updateSummary();
+}
+function renderL2(){
+  var card=$('l2Card'),grid=$('l2Grid');
+  if(!selL1.length){card.classList.add('hidden');$('l3Card').classList.add('hidden');$('selSummaryCard').classList.add('hidden');return;}
+  card.classList.remove('hidden');
+  var cats={};selL1.forEach(function(l1){Object.keys(TREE[l1]||{}).forEach(function(c){cats[c]=true;});});
+  grid.innerHTML='';
+  Object.keys(cats).forEach(function(cat){
+    var btn=document.createElement('button');btn.className='layer-btn';
+    btn.innerHTML='<span class="lb-check"></span>'+cat;
+    btn.onclick=function(){toggleLayer(2,btn,cat);};grid.appendChild(btn);
+  });
+  $('l3Card').classList.add('hidden');$('selSummaryCard').classList.add('hidden');
+}
+function renderL3(){
+  var card=$('l3Card'),grid=$('l3Grid');
+  if(!selL2.length){card.classList.add('hidden');$('selSummaryCard').classList.add('hidden');return;}
+  card.classList.remove('hidden');
+  var prods={};selL1.forEach(function(l1){selL2.forEach(function(cat){(TREE[l1]&&TREE[l1][cat]||[]).forEach(function(p){prods[p]=true;});});});
+  grid.innerHTML='';
+  Object.keys(prods).forEach(function(prod){
+    var btn=document.createElement('button');btn.className='layer-btn';
+    btn.innerHTML='<span class="lb-check"></span>'+prod;
+    btn.onclick=function(){toggleLayer(3,btn,prod);};grid.appendChild(btn);
+  });
+  $('selSummaryCard').classList.add('hidden');
+}
+function updateSummary(){
+  var card=$('selSummaryCard'),tags=$('selectionTags'),btn=$('continueToIdentityBtn');
+  if(!selL3.length){card.classList.add('hidden');return;}
+  card.classList.remove('hidden');
+  tags.innerHTML=selL3.map(function(p){return '<span class="sel-tag">'+p+'</span>';}).join('');
+  btn.disabled=false;btn.textContent='Continue — '+selL3.length+' form'+(selL3.length>1?'s':'')+' to fill →';
+  $('progressFill').style.width='25%';
+}
+
+function goToStep2(){
+  // Validate user info before proceeding to product selection
+  var u=$('sellerUsername').value.trim(),e=$('sellerEmail').value.trim();
+  if(!u){$('sellerUsername').classList.add('field-error');$('usernameErr').style.display='block';return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){$('sellerEmail').classList.add('field-error');$('emailErr').style.display='block';return;}
+  $('step1Wrap').classList.add('hidden');$('step2Wrap').classList.remove('hidden');
+  $('pstep1').classList.remove('active');$('pstep1').classList.add('done');$('pstep2').classList.add('active');
+  $('progressFill').style.width='45%';window.scrollTo({top:0,behavior:'smooth'});
+}
+function goToStep3(){
+  // User info already validated in goToStep2; products already selected
+  var u=$('sellerUsername').value.trim(),e=$('sellerEmail').value.trim();
+  $('step2Wrap').classList.add('hidden');$('step3Wrap').classList.remove('hidden');
+  $('pstep2').classList.remove('active');$('pstep2').classList.add('done');$('pstep3').classList.add('active');
+  $('progressFill').style.width='60%';$('identitySummary').textContent=u+' · '+e;
+  activeTab=0;submittedTabs=[];tabStates={};
+  if(!configLoaded)loadFormConfig(function(){buildTabs();});else buildTabs();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function buildTabs(){
+  renderTabBar();renderTabContent(activeTab);updateTabProgress();
+  // Immediately apply CSS-level lock if in flagged resubmit mode
+  var tc=$('tabContent');
+  if(tc&&resubmitFlagged.length>0)tc.classList.add('form-locked');
+  if(resubmitData)setTimeout(function(){prefillTab(activeTab);},250);
+}
+function renderTabBar(){
+  var bar=$('tabBar');bar.innerHTML='';
+  selL3.forEach(function(prod,i){
+    var tab=document.createElement('button');
+    tab.className='tab-item'+(i===activeTab?' active':'')+(submittedTabs.indexOf(i)>-1?' submitted':'');
+    tab.textContent=prod;tab.onclick=function(){switchTab(i);};
+    bar.appendChild(tab);
+  });
+}
+function updateTabProgress(){$('tabProgressSummary').textContent=submittedTabs.length+' of '+selL3.length+' submitted';}
+
+function saveTabState(){
+  var s={};
+  if(!isSecondaryProd(selL3[activeTab])&&!isGPGCProd(selL3[activeTab])){
+    ['tabBrand','tabVariation'].forEach(function(id){var el=document.getElementById(id+'_'+activeTab);if(el)s[id]=el.value;});
+    var delivEl=document.querySelector('input[name="delivery_'+activeTab+'"]:checked');
+    if(delivEl)s.tabDelivery=delivEl.value;
+  }
+  tabStates[activeTab]=tabStates[activeTab]||{};Object.assign(tabStates[activeTab],s);
+}
+function switchTab(idx){
+  saveTabState();activeTab=idx;renderTabBar();renderTabContent(idx);
+  var tc=$('tabContent');if(tc&&resubmitFlagged.length>0)tc.classList.add('form-locked');
+  if(resubmitData)setTimeout(function(){prefillTab(idx);},250);
+}
+
+// ── MAIN MARKET TAB RENDERING ─────────────────────────────────────────────────
+function renderTabContent(idx){
+  var prod=selL3[idx],content=$('tabContent');
+  if(isSecondaryProd(prod)){renderSecondaryTabContent(idx);return;}
+  var isDone=submittedTabs.indexOf(idx)>-1;
+  if(isDone){
+    var ni=idx+1,allDone=submittedTabs.length===selL3.length;
+    content.innerHTML='<div class="tab-submitted-banner">'
+      +'<div><div class="tab-submitted-banner-text">✅ '+esc(prod)+' submitted</div>'
+      +'<div class="tab-submitted-banner-sub">Sent to BD team for review. You\'ll be notified at '+esc(($('sellerEmail')||{}).value||'')+'</div></div>'
+      +(allDone?'<button class="tab-submit-btn" onclick="goToStep4()">View summary →</button>'
+        :(ni<selL3.length?'<button class="next-tab-btn" onclick="switchTab('+ni+')">Next: '+esc(selL3[ni])+' →</button>':''))
+      +'</div>';
+    return;
+  }
+  var dm=DELIVERY_MAP[prod]||{type:'giftcard',methods:['Gift Cards']};
+  var savedDelivery=(tabStates[idx]&&tabStates[idx].tabDelivery)||'';
+  var h='';
+  h+='<div class="two-col" style="margin-bottom:14px;">'
+    +'<div class="field-block"><label class="field-label">Brand Name <span class="required">*</span></label>'
+    +'<input type="text" id="tabBrand_'+idx+'" placeholder="e.g. Steam, Netflix, Grab" value="'+esc((tabStates[idx]&&tabStates[idx].tabBrand)||'')+'"></div>'
+    +'<div class="field-block"><label class="field-label">Product Variation <span class="optional-tag">optional</span></label>'
+    +'<input type="text" id="tabVariation_'+idx+'" placeholder="e.g. Series, Variety" value="'+esc((tabStates[idx]&&tabStates[idx].tabVariation)||'')+'"></div>'
+    +'</div>';
+  h+='<div style="margin-bottom:14px;">'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">'
+    +'<label class="field-label" style="margin:0">Supported Region <span class="required">*</span></label>'
+    +'<label class="cross-region-toggle" id="crToggle_'+idx+'">'
+    +'<input type="checkbox" id="crCheck_'+idx+'" onchange="toggleCR('+idx+')">'
+    +'Shared Region'
+    +'<span class="sr-tooltip-wrap"><span class="sr-tooltip-icon">ⓘ</span><span class="sr-tooltip-box">When checked, the product can be used across multiple regions.</span></span>'
+    +'</label></div>'
+    +'<div id="regionDropWrap_'+idx+'"></div>'
+    +'<div class="dropdown-tags-wrapper" id="regionTags_'+idx+'"></div>'
+    +'<div class="hidden" id="crNote_'+idx+'" style="margin-top:6px;padding:7px 10px;background:var(--accent-light);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;font-size:11px;color:#712b13;">Shared Region enabled.</div>'
+    +'</div>';
+  h+='<div style="margin-bottom:14px;padding-top:14px;border-top:1px solid var(--border);">'
+    +'<label class="field-label">Tiered Region <span class="optional-tag">optional</span></label>'
+    +'<div id="tierList_'+idx+'" style="display:flex;flex-direction:column;gap:8px;"></div>'
+    +'<button type="button" id="addTierBtn_'+idx+'" class="btn-add" style="margin-top:8px;" onclick="addTier('+idx+')">+ Add Tier</button>'
+    +'</div>';
+  if(dm.methods.length>1){
+    h+='<div style="margin-bottom:14px;"><label class="field-label">Delivery Method <span class="required">*</span></label>'
+      +'<div class="options-grid single-col" id="deliveryGroup_'+idx+'">';
+    dm.methods.forEach(function(m){
+      h+='<label class="option"><input type="radio" name="delivery_'+idx+'" value="'+esc(m)+'" onchange="onDeliveryChange('+idx+')"'+(savedDelivery===m?' checked':'')+'>'+esc(m)+'</label>';
+    });
+    h+='</div></div>';
+  }
+  h+='<div id="deliveryFields_'+idx+'"></div>';
+  h+=refSectionHTML(idx);
+  h+='<div class="tab-submit-row">'
+    +'<div class="tab-progress-info">Form '+(idx+1)+' of '+selL3.length+' &nbsp;·&nbsp; '+esc(prod)+'</div>'
+    +'<button class="tab-submit-btn" onclick="submitTab('+idx+')">Submit '+esc(prod)+' →</button>'
+    +'</div>';
+  content.innerHTML=h;
+  initTabRegion(idx);
+  if(savedDelivery){
+    var radio=document.querySelector('input[name="delivery_'+idx+'"][value="'+savedDelivery+'"]');
+    if(radio)radio.checked=true;
+    renderDeliveryFields(idx,savedDelivery,prod);
+  }else if(dm.methods.length===1){
+    renderDeliveryFields(idx,dm.methods[0],prod);
+  }
+}
+
+function refSectionHTML(idx){
+  return '<div id="refSection_'+idx+'">'
+    +'<div class="divider"></div>'
+    +'<label class="field-label">Reference URL <span class="required">*</span></label>'
+    +'<div id="refUrlList_'+idx+'"></div>'
+    +'<div style="display:flex;gap:8px;align-items:flex-start;">'
+    +'<div class="ref-url-input-wrap" style="flex:1;">'
+    +'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 10l4-4M9 4h3v3M13 9v3a1 1 0 01-1 1H4a1 1 0 01-1-1V4a1 1 0 011-1h3"/></svg>'
+    +'<input type="text" id="refUrlInput_'+idx+'" class="ref-url-input" placeholder="Paste a URL and press Enter" onkeydown="refUrlKey(event,'+idx+')" onpaste="handleRefPaste(event,'+idx+')">'
+    +'<div class="ref-err-msg" id="refUrlErr_'+idx+'">URL must start with https://</div>'
+    +'</div></div>'
+    +'<div class="ref-required-hint hidden" id="refHint_'+idx+'">At least one URL starting with https:// is required.</div>'
+    +'<div class="divider"></div>'
+    +'<label class="field-label">Reference Image <span class="optional-tag">optional</span></label>'
+    +'<div class="ref-upload-zone" id="refZone_'+idx+'">'
+    +'<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple onchange="handleRefFiles(this.files,'+idx+')">'
+    +'<div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px;">Drop images here</div>'
+    +'<div style="font-size:12px;color:var(--muted);"><span style="color:var(--accent);font-weight:600;">Click to browse</span> · PNG, JPG, WEBP · Max 10MB</div>'
+    +'</div>'
+    +'<div class="ref-img-grid" id="refImgGrid_'+idx+'"></div>'
+    +'<div class="ref-opt-hint">Images are shown locally for reference. Share them directly with the BD team if needed.</div>'
+    +'</div>';
+}
+
+// ── SECONDARY MARKET TAB RENDERING ───────────────────────────────────────────
+function renderSecondaryTabContent(idx){
+  var prod=selL3[idx],content=$('tabContent');
+  var isDone=submittedTabs.indexOf(idx)>-1;
+  if(isDone){
+    var ni=idx+1,allDone=submittedTabs.length===selL3.length;
+    content.innerHTML='<div class="tab-submitted-banner">'
+      +'<div><div class="tab-submitted-banner-text">✅ '+esc(prod)+' submitted</div>'
+      +'<div class="tab-submitted-banner-sub">Sent to BD team for review.</div></div>'
+      +(allDone?'<button class="tab-submit-btn" onclick="goToStep4()">View summary →</button>'
+        :(ni<selL3.length?'<button class="next-tab-btn" onclick="switchTab('+ni+')">Next: '+esc(selL3[ni])+' →</button>':''))
+      +'</div>';
+    return;
+  }
+
+  var hasDelivery=(prod==='Game Coins'||prod==='Game Items');
+  var delivMethods={'Game Coins':['F2F','Auction House','Mail','Guild Bank'],'Game Items':['F2F','Auction House','Mail','Gifting','Guild Bank']}[prod]||[];
+  var h='';
+
+  // ── Game Name (all product types) ──────────────────────────────────────────
+  h+='<div style="margin-bottom:14px;"><label class="field-label">Game Name <span class="required">*</span></label>'
+    +'<input type="text" id="secGameName_'+idx+'" placeholder="e.g. Mobile Legends, Genshin Impact"></div>';
+
+  // ── Per-product field layout ────────────────────────────────────────────────
+  if(prod==='Game Coins'){
+    // Currency Name + Currency Units on same row
+    h+='<div class="two-col" style="margin-bottom:14px;">'
+      +'<div class="field-block"><label class="field-label">Currency Name <span class="required">*</span></label>'
+      +'<input type="text" id="secProdName_'+idx+'" placeholder="e.g. Gold, Diamonds, Silver"></div>'
+      +'<div class="field-block"><label class="field-label">Currency Units <span class="optional-tag">optional</span></label>'
+      +'<input type="text" id="secProdUnits_'+idx+'" placeholder="e.g. Per unit, K, Mil, B"></div>'
+      +'</div>';
+    h+='<div style="margin-bottom:14px;"><label class="field-label">Region <span class="optional-tag">optional</span></label>'
+      +'<input type="text" id="secRegion_'+idx+'" placeholder="e.g. SEA, Global, NA"></div>';
+    // Platform and Server combined into one bracket
+    h+='<div style="margin-bottom:14px;"><label class="field-label">Platform / Server <span class="optional-tag">optional</span></label>'
+      +'<input type="text" id="secServer_'+idx+'" placeholder="e.g. PC, Mobile, Asia, EU West"></div>';
+
+  } else if(prod==='Game Items'){
+    // Item Name — bigger textarea
+    h+='<div style="margin-bottom:14px;"><label class="field-label">Item Name <span class="required">*</span></label>'
+      +'<textarea id="secProdName_'+idx+'" rows="2" style="width:100%;box-sizing:border-box;resize:vertical;" placeholder="Enter item name"></textarea></div>';
+    // Product Info
+    h+='<div style="margin-bottom:14px;"><label class="field-label">Product Info <span class="optional-tag">optional</span></label>'
+      +'<input type="text" id="secProdInfo_'+idx+'" placeholder="e.g. Dagger, Sword, Axe"></div>';
+    // Region + Server optional (two-col)
+    h+='<div class="two-col" style="margin-bottom:14px;">'
+      +'<div class="field-block"><label class="field-label">Region <span class="optional-tag">optional</span></label>'
+      +'<input type="text" id="secRegion_'+idx+'" placeholder="e.g. SEA, Global, NA"></div>'
+      +'<div class="field-block"><label class="field-label">Server <span class="optional-tag">optional</span></label>'
+      +'<input type="text" id="secServer_'+idx+'" placeholder="e.g. Asia, EU West"></div>'
+      +'</div>';
+
+  } else if(prod==='Game Boosting'){
+    // Boosting Type — bigger textarea
+    h+='<div style="margin-bottom:14px;"><label class="field-label">Boosting Type <span class="required">*</span></label>'
+      +'<textarea id="secProdName_'+idx+'" rows="2" style="width:100%;box-sizing:border-box;resize:vertical;" placeholder="Describe the boosting service"></textarea></div>';
+    // Product Info
+    h+='<div style="margin-bottom:14px;"><label class="field-label">Product Info <span class="optional-tag">optional</span></label>'
+      +'<input type="text" id="secProdInfo_'+idx+'" placeholder="e.g. Leveling, Raid, Dungeon"></div>';
+    // Region optional
+    h+='<div style="margin-bottom:14px;"><label class="field-label">Region <span class="optional-tag">optional</span></label>'
+      +'<input type="text" id="secRegion_'+idx+'" placeholder="e.g. SEA, Global, NA"></div>';
+
+  } else if(prod==='Game Account'){
+    // Additional Info — bigger textarea
+    h+='<div style="margin-bottom:14px;"><label class="field-label">Additional Info <span class="optional-tag">optional</span></label>'
+      +'<textarea id="secProdInfo_'+idx+'" rows="3" style="width:100%;box-sizing:border-box;resize:vertical;" placeholder="e.g. account level, rank, items included"></textarea></div>';
+    // Region optional
+    h+='<div style="margin-bottom:14px;"><label class="field-label">Region <span class="optional-tag">optional</span></label>'
+      +'<input type="text" id="secRegion_'+idx+'" placeholder="e.g. SEA, Global, NA"></div>';
+    // Platform / Server combined optional
+    h+='<div style="margin-bottom:14px;"><label class="field-label">Platform / Server <span class="optional-tag">optional</span></label>'
+      +'<input type="text" id="secServer_'+idx+'" placeholder="e.g. PC, Mobile, Asia, EU West"></div>';
+
+  } else if(prod==='Game Skins'){
+    // Additional Info — bigger textarea
+    h+='<div style="margin-bottom:14px;"><label class="field-label">Additional Info <span class="optional-tag">optional</span></label>'
+      +'<textarea id="secProdInfo_'+idx+'" rows="3" style="width:100%;box-sizing:border-box;resize:vertical;" placeholder="e.g. skin name, rarity, bundle contents"></textarea></div>';
+    // Region optional
+    h+='<div style="margin-bottom:14px;"><label class="field-label">Region <span class="optional-tag">optional</span></label>'
+      +'<input type="text" id="secRegion_'+idx+'" placeholder="e.g. SEA, Global, NA"></div>';
+    // Platform / Server combined optional
+    h+='<div style="margin-bottom:14px;"><label class="field-label">Platform / Server <span class="optional-tag">optional</span></label>'
+      +'<input type="text" id="secServer_'+idx+'" placeholder="e.g. PC, Mobile, Asia, EU West"></div>';
+  }
+
+  // ── Delivery Method + Buyer Info (Game Coins & Game Items only) ─────────────
+  if(hasDelivery){
+    h+='<div style="margin-bottom:14px;"><label class="field-label">Delivery Method <span class="required">*</span></label>'
+      +'<div class="options-grid single-col" id="secDelivGroup_'+idx+'">';
+    delivMethods.forEach(function(m){
+      h+='<label class="option"><input type="radio" name="secDeliv_'+idx+'" value="'+esc(m)+'" onchange="toggleSecDelivInfo('+idx+')">'+esc(m)+'</label>';
+    });
+    h+='</div></div>';
+    // Buyer info — hidden until a delivery method is selected, then drops down
+    h+='<div id="secDelivInfo_'+idx+'" class="hidden" style="margin-bottom:14px;">'
+      +'<div class="two-col">'
+      +'<div class="field-block"><label class="field-label">Character Name <span class="required">*</span></label>'
+      +'<input type="text" id="secCharName_'+idx+'" placeholder="Buyer\'s in-game name"></div>'
+      +'<div class="field-block"><label class="field-label">UID / Player ID <span class="required">*</span></label>'
+      +'<input type="text" id="secUid_'+idx+'" placeholder="Buyer\'s UID or Player ID"></div>'
+      +'</div>'
+      +'<div style="margin-top:10px;"><label class="field-label">In-game Username <span class="required">*</span></label>'
+      +'<input type="text" id="secUname_'+idx+'" placeholder="Buyer\'s in-game username"></div>'
+      +'</div>';
+  }
+
+  h+=refSectionHTML(idx);
+  h+='<div class="tab-submit-row">'
+    +'<div class="tab-progress-info">Form '+(idx+1)+' of '+selL3.length+' &nbsp;·&nbsp; '+esc(prod)+'</div>'
+    +'<button class="tab-submit-btn" onclick="submitTab('+idx+')">Submit '+esc(prod)+' →</button>'
+    +'</div>';
+  content.innerHTML=h;
+  tabRefUrls[idx]=tabRefUrls[idx]||[];renderRefUrls(idx);
+}
+
+function toggleSecDelivInfo(idx){
+  var sel=document.querySelector('input[name="secDeliv_'+idx+'"]:checked');
+  var info=$('secDelivInfo_'+idx);if(!info)return;
+  // For Game Coins/Items: show buyer info whenever any delivery method is selected
+  if(selL3[idx]==='Game Coins'||selL3[idx]==='Game Items'){
+    info.classList.toggle('hidden',!sel);
+    return;
+  }
+  var showInfo=sel&&(['In-game delivery','Trade','Gift/Send','F2F','Mail','Gifting'].indexOf(sel.value)>-1);
+  info.classList.toggle('hidden',!showInfo);
+}
+
+// ── REGION LOGIC ──────────────────────────────────────────────────────────────
+function toggleCR(idx){
+  var cb=$('crCheck_'+idx),toggle=$('crToggle_'+idx),note=$('crNote_'+idx);
+  toggle.classList.toggle('active',cb.checked);
+  cb.checked?note.classList.remove('hidden'):note.classList.add('hidden');
+}
+
+var tabRegions={},tabTiers={};
+var REGION_GROUPS=[
+  {value:'GLOBAL',label:'Global'},{value:'AF-REGION',label:'Africa (AF)'},{value:'AS-REGION',label:'Asia (AS)'},
+  {value:'CIS',label:'CIS'},{value:'EU',label:'Europe (EU)'},{value:'EMEA',label:'EMEA'},
+  {value:'LATAM',label:'Latin America (LATAM)'},{value:'MENA',label:'MENA'},{value:'NA-REGION',label:'North America (NA)'},{value:'SEA',label:'South East Asia (SEA)'}
+];
+var ALL_COUNTRIES=[
+  {v:'AD',l:'Andorra'},{v:'AE',l:'UAE'},{v:'AF',l:'Afghanistan'},{v:'AL',l:'Albania'},{v:'AM',l:'Armenia'},{v:'AO',l:'Angola'},{v:'AR',l:'Argentina'},{v:'AT',l:'Austria'},{v:'AU',l:'Australia'},{v:'AZ',l:'Azerbaijan'},
+  {v:'BA',l:'Bosnia-Herzegovina'},{v:'BD',l:'Bangladesh'},{v:'BE',l:'Belgium'},{v:'BG',l:'Bulgaria'},{v:'BH',l:'Bahrain'},{v:'BN',l:'Brunei'},{v:'BO',l:'Bolivia'},{v:'BR',l:'Brazil'},{v:'BY',l:'Belarus'},{v:'BZ',l:'Belize'},
+  {v:'CA',l:'Canada'},{v:'CH',l:'Switzerland'},{v:'CL',l:'Chile'},{v:'CM',l:'Cameroon'},{v:'CN',l:'China'},{v:'CO',l:'Colombia'},{v:'CR',l:'Costa Rica'},{v:'CU',l:'Cuba'},{v:'CY',l:'Cyprus'},{v:'CZ',l:'Czech Republic'},
+  {v:'DE',l:'Germany'},{v:'DK',l:'Denmark'},{v:'DO',l:'Dominican Republic'},{v:'DZ',l:'Algeria'},{v:'EC',l:'Ecuador'},{v:'EE',l:'Estonia'},{v:'EG',l:'Egypt'},{v:'ES',l:'Spain'},{v:'ET',l:'Ethiopia'},
+  {v:'FI',l:'Finland'},{v:'FR',l:'France'},{v:'GB',l:'Great Britain'},{v:'GE',l:'Georgia'},{v:'GH',l:'Ghana'},{v:'GR',l:'Greece'},{v:'GT',l:'Guatemala'},
+  {v:'HK',l:'Hong Kong'},{v:'HN',l:'Honduras'},{v:'HR',l:'Croatia'},{v:'HU',l:'Hungary'},{v:'ID',l:'Indonesia'},{v:'IE',l:'Ireland'},{v:'IL',l:'Israel'},{v:'IN',l:'India'},{v:'IQ',l:'Iraq'},{v:'IS',l:'Iceland'},{v:'IT',l:'Italy'},
+  {v:'JM',l:'Jamaica'},{v:'JO',l:'Jordan'},{v:'JP',l:'Japan'},{v:'KE',l:'Kenya'},{v:'KG',l:'Kyrgyzstan'},{v:'KH',l:'Cambodia'},{v:'KR',l:'South Korea'},{v:'KW',l:'Kuwait'},{v:'KZ',l:'Kazakhstan'},
+  {v:'LA',l:'Laos'},{v:'LB',l:'Lebanon'},{v:'LK',l:'Sri Lanka'},{v:'LT',l:'Lithuania'},{v:'LU',l:'Luxembourg'},{v:'LV',l:'Latvia'},{v:'LY',l:'Libya'},
+  {v:'MA',l:'Morocco'},{v:'MD',l:'Moldova'},{v:'MK',l:'Macedonia'},{v:'MM',l:'Myanmar'},{v:'MN',l:'Mongolia'},{v:'MO',l:'Macau'},{v:'MX',l:'Mexico'},{v:'MY',l:'Malaysia'},{v:'MZ',l:'Mozambique'},
+  {v:'NA',l:'Namibia'},{v:'NG',l:'Nigeria'},{v:'NI',l:'Nicaragua'},{v:'NL',l:'Netherlands'},{v:'NO',l:'Norway'},{v:'NP',l:'Nepal'},{v:'NZ',l:'New Zealand'},
+  {v:'OM',l:'Oman'},{v:'PA',l:'Panama'},{v:'PE',l:'Peru'},{v:'PH',l:'Philippines'},{v:'PK',l:'Pakistan'},{v:'PL',l:'Poland'},{v:'PR',l:'Puerto Rico'},{v:'PT',l:'Portugal'},{v:'PY',l:'Paraguay'},
+  {v:'QA',l:'Qatar'},{v:'RO',l:'Romania'},{v:'RS',l:'Serbia'},{v:'RU',l:'Russia'},{v:'RW',l:'Rwanda'},
+  {v:'SA',l:'Saudi Arabia'},{v:'SE',l:'Sweden'},{v:'SG',l:'Singapore'},{v:'SK',l:'Slovakia'},{v:'SN',l:'Senegal'},{v:'SV',l:'El Salvador'},{v:'SY',l:'Syria'},
+  {v:'TH',l:'Thailand'},{v:'TJ',l:'Tajikistan'},{v:'TN',l:'Tunisia'},{v:'TR',l:'Turkey'},{v:'TT',l:'Trinidad and Tobago'},{v:'TW',l:'Taiwan'},{v:'TZ',l:'Tanzania'},
+  {v:'UA',l:'Ukraine'},{v:'UG',l:'Uganda'},{v:'US',l:'United States'},{v:'UY',l:'Uruguay'},{v:'UZ',l:'Uzbekistan'},
+  {v:'VE',l:'Venezuela'},{v:'VN',l:'Vietnam'},{v:'YE',l:'Yemen'},{v:'ZA',l:'South Africa'},{v:'ZM',l:'Zambia'},{v:'ZW',l:'Zimbabwe'}
+];
+
+function initTabRegion(idx){
+  tabRegions[idx]=tabRegions[idx]||[];tabTiers[idx]=tabTiers[idx]||[];
+  var wrap=$('regionDropWrap_'+idx);if(!wrap)return;
+  var items=REGION_GROUPS.concat(ALL_COUNTRIES.map(function(c){return {value:c.v,label:c.l+' ('+c.v+')'};}));
+  var listId='regionList_'+idx,ddId='regionDD_'+idx,searchId='regionSearch_'+idx;
+  wrap.innerHTML='<div class="dropdown-container">'
+    +'<div class="dropdown-input" id="'+ddId+'" tabindex="0"><span id="regionSel_'+idx+'">Select regions...</span><span>▼</span></div>'
+    +'<div class="dropdown-list" id="'+listId+'">'
+    +'<div class="dropdown-search"><input type="text" id="'+searchId+'" placeholder="Search regions..." autocomplete="off"></div>'
+    +items.map(function(r){return '<div class="dropdown-item" data-value="'+r.value+'">'+r.label+'</div>';}).join('')
+    +'</div></div>';
+  var dd=$('regionDD_'+idx),list=$('regionList_'+idx),si=$('regionSearch_'+idx);
+  dd.addEventListener('click',function(){list.classList.toggle('active');if(list.classList.contains('active'))si.focus();});
+  si.addEventListener('input',function(){var t=si.value.toLowerCase();list.querySelectorAll('.dropdown-item').forEach(function(i){i.classList.toggle('hidden-item',!i.textContent.toLowerCase().includes(t));});});
+  si.addEventListener('click',function(e){e.stopPropagation();});
+  list.addEventListener('click',function(e){
+    if(!e.target.classList.contains('dropdown-item'))return;
+    var val=e.target.dataset.value,lbl=e.target.textContent.trim();
+    if(!tabRegions[idx].find(function(r){return r.value===val;})){tabRegions[idx].push({value:val,label:lbl});updateRegionDisplay(idx);updateRegionTags(idx);}
+    list.classList.remove('active');
+  });
+  document.addEventListener('click',function(e){if(dd&&!dd.contains(e.target)&&list&&!list.contains(e.target))list.classList.remove('active');});
+  updateRegionDisplay(idx);updateRegionTags(idx);
+}
+function updateRegionDisplay(idx){
+  var el=$('regionSel_'+idx);if(!el)return;
+  var r=tabRegions[idx]||[];
+  if(!r.length){el.textContent='Select regions...';el.style.color='var(--muted)';el.style.fontWeight='300';}
+  else{var n=r.map(function(x){return x.value;});el.textContent=n.length<=4?n.join(', '):n.slice(0,4).join(', ')+' +'+(n.length-4)+' more';el.style.color='var(--text)';el.style.fontWeight='400';}
+}
+function updateRegionTags(idx){
+  var w=$('regionTags_'+idx);if(!w)return;w.innerHTML='';
+  (tabRegions[idx]||[]).forEach(function(r){
+    var t=document.createElement('span');t.className='dropdown-tag';
+    t.innerHTML=r.value+' <span class="dropdown-tag-remove" data-value="'+r.value+'">×</span>';w.appendChild(t);
+  });
+  w.querySelectorAll('.dropdown-tag-remove').forEach(function(b){
+    b.addEventListener('click',function(e){tabRegions[idx]=tabRegions[idx].filter(function(r){return r.value!==e.target.dataset.value;});updateRegionDisplay(idx);updateRegionTags(idx);});
+  });
+}
+
+var tierCounters={};
+function addTier(tabIdx){
+  tierCounters[tabIdx]=(tierCounters[tabIdx]||0)+1;var tid=tierCounters[tabIdx];
+  if(!tabTiers[tabIdx])tabTiers[tabIdx]={};tabTiers[tabIdx][tid]=[];
+  var list=$('tierList_'+tabIdx);
+  var items=REGION_GROUPS.concat(ALL_COUNTRIES.map(function(c){return {value:c.v,label:c.l+' ('+c.v+')'};}));
+  var block=document.createElement('div');block.className='tier-block';block.id='tierBlock_'+tabIdx+'_'+tid;
+  block.innerHTML='<div class="tier-block-header"><span class="tier-label">Tier '+tid+'</span><button type="button" class="btn-remove" onclick="removeTier('+tabIdx+','+tid+')">×</button></div>'
+    +'<div class="dropdown-container">'
+    +'<div class="dropdown-input" id="tierDD_'+tabIdx+'_'+tid+'" tabindex="0"><span id="tierSel_'+tabIdx+'_'+tid+'" style="color:var(--muted);font-weight:300;">Select regions...</span><span>▼</span></div>'
+    +'<div class="dropdown-list" id="tierList2_'+tabIdx+'_'+tid+'">'
+    +'<div class="dropdown-search"><input type="text" id="tierSearch_'+tabIdx+'_'+tid+'" placeholder="Search..." autocomplete="off"></div>'
+    +items.map(function(r){return '<div class="dropdown-item" data-value="'+r.value+'">'+r.label+'</div>';}).join('')
+    +'</div></div>'
+    +'<div class="dropdown-tags-wrapper" id="tierTags_'+tabIdx+'_'+tid+'"></div>';
+  list.appendChild(block);initTierDD(tabIdx,tid);
+}
+function initTierDD(ti,tid){
+  var dd=$('tierDD_'+ti+'_'+tid),list=$('tierList2_'+ti+'_'+tid),si=$('tierSearch_'+ti+'_'+tid);
+  dd.addEventListener('click',function(){list.classList.toggle('active');if(list.classList.contains('active'))si.focus();});
+  si.addEventListener('input',function(){var t=si.value.toLowerCase();list.querySelectorAll('.dropdown-item').forEach(function(i){i.classList.toggle('hidden-item',!i.textContent.toLowerCase().includes(t));});});
+  si.addEventListener('click',function(e){e.stopPropagation();});
+  list.addEventListener('click',function(e){
+    if(!e.target.classList.contains('dropdown-item'))return;
+    var val=e.target.dataset.value,lbl=e.target.textContent.trim();
+    if(!tabTiers[ti][tid].find(function(r){return r.value===val;})){tabTiers[ti][tid].push({value:val,label:lbl});updateTierDisplay(ti,tid);updateTierTags(ti,tid);}
+    list.classList.remove('active');
+  });
+  document.addEventListener('click',function(e){if(dd&&!dd.contains(e.target)&&list&&!list.contains(e.target))list.classList.remove('active');});
+}
+function updateTierDisplay(ti,tid){var el=$('tierSel_'+ti+'_'+tid);if(!el)return;var r=tabTiers[ti][tid]||[];if(!r.length){el.textContent='Select regions...';el.style.color='var(--muted)';el.style.fontWeight='300';}else{var n=r.map(function(x){return x.label;});el.textContent=n.length<=2?n.join(', '):n.slice(0,2).join(', ')+' +'+(n.length-2)+' more';el.style.color='var(--text)';el.style.fontWeight='400';}}
+function updateTierTags(ti,tid){var w=$('tierTags_'+ti+'_'+tid);if(!w)return;w.innerHTML='';(tabTiers[ti][tid]||[]).forEach(function(r){var t=document.createElement('span');t.className='dropdown-tag';t.innerHTML=r.label+' <span class="dropdown-tag-remove" data-value="'+r.value+'">×</span>';w.appendChild(t);});w.querySelectorAll('.dropdown-tag-remove').forEach(function(b){b.addEventListener('click',function(e){tabTiers[ti][tid]=tabTiers[ti][tid].filter(function(r){return r.value!==e.target.dataset.value;});updateTierDisplay(ti,tid);updateTierTags(ti,tid);});});}
+function removeTier(ti,tid){var b=$('tierBlock_'+ti+'_'+tid);if(b)b.remove();delete tabTiers[ti][tid];}
+
+// ── DELIVERY FIELDS ───────────────────────────────────────────────────────────
+function onDeliveryChange(idx){var sel=document.querySelector('input[name="delivery_'+idx+'"]:checked');if(sel)renderDeliveryFields(idx,sel.value,selL3[idx]);}
+
+function renderDeliveryFields(idx,method,prod){
+  var wrap=$('deliveryFields_'+idx);if(!wrap)return;
+  var h='';
+  if(method==='Account'){
+    h+=accountDeliveryHTML(idx);
+  }else if(method==='Activation Links'){
+    h+='<div style="margin-bottom:14px;">'
+      +'<label class="field-label">Product Name <span class="required">*</span></label>'
+      +'<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Enter the exact product name as it will appear to buyers.</div>'
+      +'<input type="text" id="prodName_'+idx+'" placeholder="e.g. Claude Pro 1 Month, Spotify Premium, Adobe Creative Cloud">'
+      +'</div>';
+  }else if(method==='Gift Cards'){
+    h+='<div style="margin-bottom:14px;">'
+      +'<label class="field-label">Platform <span class="required">*</span></label>'
+      +'<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Select the platform this gift card is for.</div>'
+      +'<div class="gc-platform-wrap">'
+      +'<select id="gcPlatformSelect_'+idx+'" onchange="toggleGCOthersDropdown('+idx+')">'
+      +'<option value="">— Select platform —</option>'
+      +'<option value="Steam">Steam</option><option value="Epic Games">Epic Games</option>'
+      +'<option value="Xbox">Xbox</option><option value="PlayStation">PlayStation</option>'
+      +'<option value="Nintendo">Nintendo</option><option value="Razer Gold">Razer Gold</option>'
+      +'<option value="Google Play">Google Play</option><option value="App Store">App Store</option>'
+      +'<option value="Others">Others</option>'
+      +'</select></div>'
+      +'<div class="hidden" id="gcOthers_'+idx+'" style="margin-top:8px;">'
+      +'<input type="text" id="gcOthersInput_'+idx+'" placeholder="Enter platform name">'
+      +'</div></div>';
+    h+=denomHTMLKeyLocked(idx);
+  }else if(method==='Platform Engagement'){
+    h+=productNameHTML(idx,'Platform Engagement');
+    h+=entryFieldsHTML(idx,'What info does the buyer need to provide?',true,1,['e.g. Email, URL or username']);
+  }else if(method==='Direct Top Up'){
+    h+=entryFieldsHTML(idx,'What info does the buyer need to provide? (e.g. Player ID / UID)',false,1);
+    h+=denomHTML(idx,false,true);
+  }else if(method==='Manual Top Up'){
+    h+=mtuFieldsHTML(idx);
+    h+=denomHTML(idx,false,true);
+  }else if(method==='Game Coaching'||method==='Game Pal'){
+    h+='<div style="margin-bottom:14px;">'
+      +'<label class="field-label">Service Details <span class="required">*</span></label>'
+      +'<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Provide details about the service being offered.</div>'
+      +'<div id="entryContainer_'+idx+'" data-fields="2" style="display:flex;flex-direction:column;gap:8px;">'
+      +'<input type="text" id="ef1_'+idx+'" placeholder="Game Name (e.g. Mobile Legends, Valorant)">'
+      +'<input type="text" id="ef2_'+idx+'" placeholder="Service details (e.g. hours, rank boost level)">'
+      +'</div>'
+      +'<button type="button" class="btn-add" style="margin-top:8px;" onclick="addEntryField('+idx+')">+ Add more details</button>'
+      +'</div>';
+  }else{
+    h+=platformHTML(idx);
+    h+=entryFieldsHTML(idx,'What info does the buyer need to provide?',false);
+    h+=denomHTML(idx,false);
+  }
+  wrap.innerHTML=h;
+  if(h.includes('denomList_'+idx))initDenom(idx);
+  if(h.includes('entryContainer_'+idx))initEntry(idx);
+}
+
+// ── ACCOUNT DELIVERY (Software & Apps) ───────────────────────────────────────
+function accountDeliveryHTML(idx){
+  return '<div style="margin-bottom:14px;">'
+    +'<label class="field-label">Account Type <span class="required">*</span></label>'
+    +'<div class="options-grid" id="acctTypeGroup_'+idx+'" style="margin-bottom:10px;">'
+    +'<label class="option"><input type="radio" name="acctType_'+idx+'" value="Private Account" onchange="showAcctDenoms('+idx+')"> Private Account</label>'
+    +'<label class="option"><input type="radio" name="acctType_'+idx+'" value="Shared Account" onchange="showAcctDenoms('+idx+')"> Shared Account</label>'
+    +'</div>'
+    +'<div id="acctDelivDenoms_'+idx+'" class="hidden">'
+    +denomHTML(idx,false,false)
+    +'</div>'
+    +'</div>';
+}
+function showAcctDenoms(idx){
+  var wrap=$('acctDelivDenoms_'+idx);if(!wrap)return;
+  if(wrap.classList.contains('hidden')){
+    wrap.classList.remove('hidden');
+    if(!denomCounts.hasOwnProperty(idx)||denomCounts[idx]===0)initDenom(idx);
+  }
+}
+
+function toggleGCOthersDropdown(idx){
+  var sel=document.getElementById('gcPlatformSelect_'+idx);
+  var wrap=document.getElementById('gcOthers_'+idx);
+  if(wrap)wrap.classList.toggle('hidden',sel.value!=='Others');
+}
+function denomHTMLKeyLocked(idx){
+  return '<div style="margin-bottom:14px;">'
+    +'<div style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--accent-light);border:1.5px solid var(--accent);border-radius:8px;margin-bottom:10px;">'
+    +'<span style="font-size:15px;">&#128273;</span>'
+    +'<span style="font-size:13px;font-weight:600;color:var(--accent);">Key &mdash; Gift Card product</span>'
+    +'<span class="sr-tooltip-wrap" style="margin-left:6px;"><span class="sr-tooltip-icon" style="font-size:14px;">ⓘ</span>'
+    +'<span class="sr-tooltip-box tip-left">Gift Cards are delivered as keys. Enter the product name as the denomination.</span>'
+    +'</span></div>'
+    +'<label class="field-label">Product Name <span class="required">*</span></label>'
+    +'<input type="text" id="giftCardAmt_'+idx+'" placeholder="e.g. Steam Wallet $50, Netflix 1 Month, Spotify Premium">'
+    +'</div>';
+}
+function platformHTML(idx){
+  return '<div style="margin-bottom:14px;">'
+    +'<label class="field-label">Platform <span class="required">*</span></label>'
+    +'<div id="platformGroup_'+idx+'" style="display:flex;flex-direction:column;gap:8px;">'
+    +'<div style="display:flex;flex-direction:column;gap:6px;">'
+    +'<label class="option" style="width:fit-content"><input type="checkbox" name="plat_'+idx+'" value="PC" onchange="togglePCSub('+idx+')"> 🖥️ PC</label>'
+    +'<div class="sub-options hidden" id="pcSub_'+idx+'"><div class="sub-options-label">PC Store / Launcher</div>'
+    +'<div class="sub-options-grid">'
+    +'<label class="option"><input type="checkbox" name="pcPlat_'+idx+'" value="Steam"> Steam</label>'
+    +'<label class="option"><input type="checkbox" name="pcPlat_'+idx+'" value="Epic Games"> Epic Games</label>'
+    +'</div></div></div>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:8px;">'
+    +'<label class="option"><input type="checkbox" name="plat_'+idx+'" value="Xbox"> 🎮 Xbox</label>'
+    +'<label class="option"><input type="checkbox" name="plat_'+idx+'" value="PS"> 🎮 PS</label>'
+    +'<label class="option"><input type="checkbox" name="plat_'+idx+'" value="Nintendo"> 🕹️ Nintendo</label>'
+    +'</div></div>'
+    +'<div style="margin-top:10px;">'
+    +'<label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:500;font-size:13px;">'
+    +'<input type="checkbox" id="crossPlat_'+idx+'"> Cross Platform <span class="optional-tag">optional</span></label>'
+    +'<div class="cp-note">Enabled: Shared key across all platforms. Disabled: Separate key per platform.</div>'
+    +'</div></div>';
+}
+function togglePCSub(idx){var cb=document.querySelector('input[name="plat_'+idx+'"][value="PC"]');var sub=$('pcSub_'+idx);if(sub)sub.classList.toggle('hidden',!cb||!cb.checked);}
+function productNameHTML(idx,context){
+  var hint=context==='Activation Links'?'e.g. Claude Pro 1 Month, Spotify Premium':'e.g. Netflix 1 Month Subscription, YouTube Premium';
+  return '<div style="margin-bottom:14px;">'
+    +'<label class="field-label">Product Name <span class="required">*</span></label>'
+    +'<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Enter the exact product name as it will appear to buyers.</div>'
+    +'<input type="text" id="prodName_'+idx+'" placeholder="'+hint+'">'
+    +'</div>';
+}
+function entryFieldsHTML(idx,desc,required,minFields,customPlaceholders){
+  minFields=minFields||2;
+  var fields='',placeholders=customPlaceholders||['Field 1 — e.g. Player ID / UID','Field 2 — e.g. Server / Region (optional)'];
+  for(var fi=1;fi<=minFields;fi++){
+    fields+='<input type="text" id="ef'+fi+'_'+idx+'" placeholder="'+(placeholders[fi-1]||'Field '+fi+' (optional)')+'">';
+  }
+  return '<div style="margin-bottom:14px;">'
+    +'<label class="field-label">Entry Fields '+(required?'<span class="required">*</span>':'<span class="optional-tag">optional</span>')+'</label>'
+    +'<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">'+desc+'</div>'
+    +'<div id="entryContainer_'+idx+'" data-fields="'+minFields+'" style="display:flex;flex-direction:column;gap:8px;">'+fields+'</div>'
+    +'<button type="button" class="btn-add" style="margin-top:8px;" onclick="addEntryField('+idx+')">+ Add another field</button>'
+    +'</div>';
+}
+var entryFieldCounts={};
+function initEntry(idx){var c=document.getElementById('entryContainer_'+idx);entryFieldCounts[idx]=c&&c.dataset.fields?parseInt(c.dataset.fields):2;}
+function addEntryField(idx){
+  var c=entryFieldCounts[idx]=(entryFieldCounts[idx]||2)+1;
+  var cont=$('entryContainer_'+idx);if(!cont)return;
+  var inp=document.createElement('input');inp.type='text';inp.id='ef'+c+'_'+idx;inp.placeholder='Field '+c+' (optional)';cont.appendChild(inp);
+}
+function mtuFieldsHTML(idx){
+  return '<div style="margin-bottom:14px;">'
+    +'<label class="field-label">Login Information Required <span class="required">*</span></label>'
+    +'<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Define the login credentials needed to top up the buyer\'s account.</div>'
+    +'<div id="entryContainer_'+idx+'" data-fields="2" style="display:flex;flex-direction:column;gap:8px;">'
+    +'<input type="text" id="ef1_'+idx+'" placeholder="Field 1 — e.g. Login / Username / Email">'
+    +'<input type="text" id="ef2_'+idx+'" placeholder="Field 2 — e.g. Password">'
+    +'</div>'
+    +'<button type="button" class="btn-add" style="margin-top:8px;" onclick="addEntryField('+idx+')">+ Add another field</button>'
+    +'</div>';
+}
+function denomHTML(idx,showKeyToggle,optional){
+  return '<div style="margin-bottom:14px;">'
+    +'<label class="field-label">Denominations '+(optional?'<span class="optional-tag">optional</span>':'<span class="required">*</span>')+'</label>'
+    +(showKeyToggle?'<label class="key-toggle-row" id="keyRow_'+idx+'" onclick="toggleKey('+idx+')">'
+      +'<input type="checkbox" id="keyCheck_'+idx+'"><span>🔑</span><span class="key-toggle-label">Key</span></label>'
+      +'<div class="key-note hidden" id="keyNote_'+idx+'">Key selected — denomination details not required.</div>':'')
+    +'<div class="denom-col-headers">'
+    +'<span>Product Type</span><span>Dataset</span><span>Amount <span style="color:var(--accent)">*</span></span>'
+    +'<span><label class="apply-all-label"><input type="checkbox" id="applyAll_'+idx+'" onchange="applyAllChange('+idx+')"><span>Apply all</span></label></span>'
+    +'</div>'
+    +'<div id="denomRowsWrap_'+idx+'" class="denom-rows-wrap">'
+    +'<div class="denom-list" id="denomList_'+idx+'"></div>'
+    +'<button type="button" class="btn-add" onclick="addDenom('+idx+')">+ Add denomination</button>'
+    +'</div></div>';
+}
+var denomCounts={};
+function initDenom(idx){denomCounts[idx]=0;addDenom(idx);}
+function toggleKey(idx){
+  var cb=$('keyCheck_'+idx),row=$('keyRow_'+idx),wrap=$('denomRowsWrap_'+idx),note=$('keyNote_'+idx);
+  if(row)row.classList.toggle('active',cb.checked);if(wrap)wrap.classList.toggle('locked',cb.checked);if(note)note.classList.toggle('hidden',!cb.checked);
+}
+function applyAllChange(idx){
+  var cb=$('applyAll_'+idx);if(!cb||!cb.checked)return;
+  var firstRow=$('denomList_'+idx).querySelector('.denom-row');if(!firstRow){cb.checked=false;return;}
+  var pt=firstRow.querySelector('[id^="dPT_"]');var ptV=pt?pt.value:'';
+  var ds=firstRow.querySelector('select[id^="dDS_"],input[id^="dDS_"]');var dsV=ds?ds.value:'';
+  if(!ptV||!dsV){cb.checked=false;return;}
+  $('denomList_'+idx).querySelectorAll('.denom-row').forEach(function(row){
+    var rpt=row.querySelector('[id^="dPT_"]');if(rpt&&rpt.value!==ptV){rpt.value=ptV;rpt.dispatchEvent(new Event('change'));}
+    setTimeout(function(){var rds=row.querySelector('select[id^="dDS_"],input[id^="dDS_"]');if(rds&&rds.value!==dsV)rds.value=dsV;},50);
+  });
+}
+function addDenom(idx){
+  denomCounts[idx]=(denomCounts[idx]||0)+1;var n=denomCounts[idx];
+  var row=document.createElement('div');row.className='denom-row';row.id='dRow_'+idx+'_'+n;
+  var ptWrap=document.createElement('div');ptWrap.className='denom-sel-wrap';
+  var pt=document.createElement('select');pt.id='dPT_'+idx+'_'+n;
+  [['','— Select —'],['Currency','Currency'],['Duration','Duration'],['Game Currency','Game Currency'],['Others','Others']].forEach(function(p){var o=document.createElement('option');o.value=p[0];o.textContent=p[1];pt.appendChild(o);});
+  ptWrap.appendChild(pt);
+  var dsCell=document.createElement('div');dsCell.id='dDSCell_'+idx+'_'+n;renderDSField(idx,n,'',dsCell);
+  var amt=document.createElement('input');amt.type='text';amt.className='denom-amt';amt.id='dAmt_'+idx+'_'+n;amt.placeholder='e.g. 100';
+  var tipDiv=document.createElement('div');tipDiv.id='dTip_'+idx+'_'+n;
+  tipDiv.style.cssText='display:none;font-size:11px;color:#92640a;background:#fffbeb;border-left:3px solid #f59e0b;padding:6px 10px;border-radius:0 6px 6px 0;line-height:1.5;margin-top:-2px;';
+  tipDiv.textContent='Note: Only 1 month can be selected per denomination.';
+  var rm=document.createElement('button');rm.type='button';rm.className='btn-remove';rm.textContent='×';
+  rm.onclick=function(){var list=$('denomList_'+idx);if(list.querySelectorAll('.denom-row').length>1){row.remove();tipDiv.remove();}};
+  row.appendChild(ptWrap);row.appendChild(dsCell);row.appendChild(amt);row.appendChild(rm);
+  $('denomList_'+idx).appendChild(row);$('denomList_'+idx).appendChild(tipDiv);
+  pt.addEventListener('change',function(){renderDSField(idx,n,pt.value,$('dDSCell_'+idx+'_'+n));});
+}
+function renderDSField(idx,n,ptVal,cell){
+  var tip=document.getElementById('dTip_'+idx+'_'+n);if(tip)tip.style.display='none';
+  cell.innerHTML='';
+  if(ptVal==='Others'){
+    var amtEl=document.getElementById('dAmt_'+idx+'_'+n);if(amtEl)amtEl.style.display='none';
+    var inp=document.createElement('input');inp.type='text';inp.className='denom-ds-text';inp.id='dDS_'+idx+'_'+n;
+    inp.placeholder='Product name (e.g. Steam Wallet $50)';inp.style.gridColumn='span 2';cell.appendChild(inp);
+  }else{
+    var amtEl=document.getElementById('dAmt_'+idx+'_'+n);if(amtEl)amtEl.style.display='';
+    var opts=datasetMap[ptVal]||[];var sel=document.createElement('select');sel.id='dDS_'+idx+'_'+n;
+    var ph=document.createElement('option');ph.value='';ph.textContent='— Select —';sel.appendChild(ph);
+    opts.forEach(function(o){var op=document.createElement('option');op.value=o;op.textContent=o;sel.appendChild(op);});
+    if(ptVal==='Duration'){sel.addEventListener('change',function(){var t=document.getElementById('dTip_'+idx+'_'+n);if(t)t.style.display=(sel.value==='Months')?'block':'none';});}
+    cell.style.position='relative';cell.className='denom-sel-wrap';cell.appendChild(sel);
+  }
+}
+
+// ── REF URLS / IMAGES ─────────────────────────────────────────────────────────
+var tabRefUrls={},tabRefImgs={};
+function refUrlKey(e,idx){if(e.key==='Enter'){e.preventDefault();commitRefUrl(idx);}}
+function handleRefPaste(e,idx){
+  e.preventDefault();var pasted=(e.clipboardData||window.clipboardData).getData('text').trim();
+  var lines=pasted.split(/[\n\r\s]+/).map(function(u){return u.trim();}).filter(Boolean);var added=0;
+  lines.forEach(function(raw){var url=normaliseUrl(raw);if(url&&!(tabRefUrls[idx]||[]).includes(url)&&(tabRefUrls[idx]||[]).length<5){if(!tabRefUrls[idx])tabRefUrls[idx]=[];tabRefUrls[idx].push(url);added++;}});
+  if(added){$('refUrlInput_'+idx).value='';renderRefUrls(idx);}
+}
+function normaliseUrl(raw){if(!raw)return null;var url=raw.replace(/^['"<>]+|['">,]+$/g,'').trim();if(url.startsWith('https://'))return url.length>9?url:null;if(url.startsWith('http://'))return 'https://'+url.slice(7);if(url.indexOf('.')>0)return 'https://'+url;return null;}
+function commitRefUrl(idx){
+  var inp=$('refUrlInput_'+idx);if(!inp)return;var url=normaliseUrl(inp.value.trim());
+  if(!url){inp.classList.add('field-error');$('refUrlErr_'+idx).style.display='block';return;}
+  if(!tabRefUrls[idx])tabRefUrls[idx]=[];
+  if(!tabRefUrls[idx].includes(url)&&tabRefUrls[idx].length<5){tabRefUrls[idx].push(url);inp.value='';renderRefUrls(idx);}
+}
+function renderRefUrls(idx){
+  var list=$('refUrlList_'+idx);if(!list)return;list.innerHTML='';
+  (tabRefUrls[idx]||[]).forEach(function(u,i){
+    var d=document.createElement('div');d.className='ref-url-pill';
+    d.innerHTML='<span class="ref-url-pill-text">'+esc(u)+'</span><button type="button" class="ref-url-pill-rm" onclick="removeRefUrl('+idx+','+i+')">×</button>';
+    list.appendChild(d);
+  });
+}
+function removeRefUrl(idx,i){if(tabRefUrls[idx])tabRefUrls[idx].splice(i,1);renderRefUrls(idx);}
+function handleRefFiles(files,idx){
+  if(!tabRefImgs[idx])tabRefImgs[idx]=[];
+  Array.from(files).forEach(function(f){
+    if(!f.type.startsWith('image/')||f.size>10*1024*1024)return;
+    var r=new FileReader();r.onload=function(ev){tabRefImgs[idx].push({name:f.name,size:f.size,src:ev.target.result});renderRefImgs(idx);};r.readAsDataURL(f);
+  });
+}
+function renderRefImgs(idx){
+  var g=$('refImgGrid_'+idx);if(!g)return;g.innerHTML='';
+  (tabRefImgs[idx]||[]).forEach(function(f,i){
+    var sz=f.size>1048576?(f.size/1048576).toFixed(1)+' MB':Math.round(f.size/1024)+' KB';
+    var d=document.createElement('div');d.className='ref-img-item';
+    d.innerHTML='<img src="'+f.src+'" alt="'+esc(f.name)+'"><button type="button" class="ref-img-item-rm" onclick="removeRefImg('+idx+','+i+')">×</button><div style="padding:4px 6px;background:var(--bg);border-top:1px solid var(--border);"><div style="font-size:11px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+esc(f.name)+'</div><div style="font-size:10px;color:var(--muted);">'+sz+'</div></div>';
+    g.appendChild(d);
+  });
+}
+function removeRefImg(idx,i){if(tabRefImgs[idx])tabRefImgs[idx].splice(i,1);renderRefImgs(idx);}
+
+// ── DATA COLLECTION ───────────────────────────────────────────────────────────
+function collectTabData(idx){
+  var prod=selL3[idx],dm=DELIVERY_MAP[prod]||{};
+  var delivSel=document.querySelector('input[name="delivery_'+idx+'"]:checked');
+  var delivery=delivSel?delivSel.value:(dm.methods&&dm.methods.length===1?dm.methods[0]:'');
+  var denoms=[];
+  var keyCheck=$('keyCheck_'+idx);
+  var giftCardAmtEl=$('giftCardAmt_'+idx);
+  var isGiftCardLocked=!!giftCardAmtEl;
+  var isKey=isGiftCardLocked?true:(keyCheck?keyCheck.checked:false);
+  if(isGiftCardLocked&&giftCardAmtEl.value.trim())
+    denoms.push({productType:'Gift Cards',dataset:'Key',amount:giftCardAmtEl.value.trim()});
+  var prodNameEl=document.getElementById('prodName_'+idx);
+  if(prodNameEl&&prodNameEl.value.trim())
+    denoms.push({productType:'Product Name',dataset:'',amount:prodNameEl.value.trim()});
+  if(!isKey||isGiftCardLocked){
+    var denomList=$('denomList_'+idx);
+    if(denomList)denomList.querySelectorAll('.denom-row').forEach(function(row){
+      var pt=row.querySelector('[id^="dPT_"]');
+      var ds=row.querySelector('select[id^="dDS_"],input[id^="dDS_"]');
+      var amt=row.querySelector('[id^="dAmt_"]');
+      var ptVal=pt?pt.value:'';
+      if(ptVal==='Others'){if(ds&&ds.value.trim())denoms.push({productType:'Others',dataset:'Product Name',amount:ds.value.trim()});}
+      else{if(amt&&amt.value.trim())denoms.push({productType:ptVal,dataset:ds?ds.value:'',amount:amt.value.trim()});}
+    });
+  }
+  var acct=document.querySelector('input[name="acctType_'+idx+'"]:checked');
+  var gcPlatSelect=document.getElementById('gcPlatformSelect_'+idx);
+  var gcPlat='';
+  if(gcPlatSelect&&gcPlatSelect.value)
+    gcPlat=gcPlatSelect.value==='Others'?(document.getElementById('gcOthersInput_'+idx)||{}).value||'Others':gcPlatSelect.value;
+  var platChecks=Array.from(document.querySelectorAll('input[name="plat_'+idx+'"]:checked')).map(function(i){return i.value;});
+  if(gcPlat&&!platChecks.length)platChecks=[gcPlat];
+  var pcPlat=Array.from(document.querySelectorAll('input[name="pcPlat_'+idx+'"]:checked')).map(function(i){return i.value;});
+  var cross=$('crossPlat_'+idx);
+  var plat=pcPlat.length?platChecks.map(function(p){return p==='PC'?'PC ('+pcPlat.join(', ')+')':p;}).join(', '):platChecks.join(', ');
+  var crossStr=cross&&cross.checked?plat+' (Cross Platform: Shared Key)':plat+(plat?' (Separate Key per Platform)':'');
+  var ef=[];
+  for(var ei=1;ei<=10;ei++){var ef_el=document.getElementById('ef'+ei+'_'+idx);if(ef_el&&ef_el.value.trim())ef.push(ef_el.value.trim());}
+  var tiers=[];
+  if(tabTiers[idx])Object.keys(tabTiers[idx]).forEach(function(tid){var r=tabTiers[idx][tid];if(r&&r.length)tiers.push(r.map(function(x){return x.value;}).join(', '));});
+  return {
+    submissionId:resubmitSid||('G2G-'+Date.now()+'-'+idx),
+    timestamp:new Date().toISOString(),
+    isResubmit:resubmitSid?'Yes':'No',editToken:resubmitToken||'',
+    sellerUsername:$('sellerUsername').value.trim(),sellerEmail:$('sellerEmail').value.trim(),
+    productType:prod,layer1:selL1.join(', '),layer2:selL2.join(', '),
+    brand:($('tabBrand_'+idx)||{}).value||'',productVariation:($('tabVariation_'+idx)||{}).value||'',
+    region:(tabRegions[idx]||[]).map(function(r){return r.value;}).join(', '),
+    sharedRegion:($('crCheck_'+idx)&&$('crCheck_'+idx).checked)?'Yes':'No',
+    tieredRegion:tiers.map(function(t,i){return 'Tier '+(i+1)+': '+t;}).join(' | '),
+    deliveryMethod:delivery,accountType:acct?acct.value:'',platforms:crossStr,
+    isKey:isKey?'Yes':'No',
+    denominations:(isKey&&!isGiftCardLocked)?'Key':denoms.map(function(d){return d.productType+':'+d.dataset+':'+d.amount;}).join(' | '),
+    entryField1:ef[0]||'',entryField2:ef[1]||'',entryField3:ef[2]||'',entryField4:ef[3]||'',entryField5:ef[4]||'',
+    refLink:(tabRefUrls[idx]||[]).join(' | '),
+    refImages:(tabRefImgs[idx]||[]).map(function(f){return f.name;}).join(', ')
+  };
+}
+
+function collectSecondaryTabData(idx){
+  var prod=selL3[idx];
+  var delivSel=document.querySelector('input[name="secDeliv_'+idx+'"]:checked');
+  var delivery=delivSel?delivSel.value:'';
+  return {
+    submissionId:resubmitSid||('G2G-'+Date.now()+'-'+idx),
+    timestamp:new Date().toISOString(),
+    isResubmit:resubmitSid?'Yes':'No',editToken:resubmitToken||'',
+    sellerUsername:$('sellerUsername').value.trim(),sellerEmail:$('sellerEmail').value.trim(),
+    productType:prod,layer1:'Digital Products',layer2:'Gaming',
+    gameName:($('secGameName_'+idx)||{}).value||'',
+    productName:($('secProdName_'+idx)||{}).value||'',
+    productUnits:($('secProdUnits_'+idx)||{}).value||'',
+    productInfo:($('secProdInfo_'+idx)||{}).value||'',
+    region:($('secRegion_'+idx)||{}).value||'',
+    server:($('secServer_'+idx)||{}).value||'',
+    platforms:($('secPlatform_'+idx)||{}).value||'',
+    deliveryMethod:delivery,
+    characterName:($('secCharName_'+idx)||{}).value||'',
+    uid:($('secUid_'+idx)||{}).value||'',
+    ingameUsername:($('secUname_'+idx)||{}).value||'',
+    refLink:(tabRefUrls[idx]||[]).join(' | '),
+    refImages:(tabRefImgs[idx]||[]).map(function(f){return f.name;}).join(', ')
+  };
+}
+
+function getTeam(prod){
+  if(GPGC_PRODS.indexOf(prod)>-1)return 'Rent Time Services';
+  if(SECONDARY_PRODS.indexOf(prod)>-1)return 'Secondary Market';
+  return 'Main Market';
+}
+
+function showTabError(idx,msg){
+  var errId='tabErr_'+idx;
+  var existing=document.getElementById(errId);
+  if(existing){existing.textContent=msg;existing.style.display='block';}
+  else{
+    var btn=document.querySelector('.tab-submit-btn');
+    if(btn){
+      var div=document.createElement('div');div.id=errId;div.textContent=msg;
+      div.style.cssText='color:#b91c1c;background:#fff0f0;border:1px solid #fca5a5;border-radius:6px;padding:8px 12px;font-size:13px;margin-bottom:10px;';
+      btn.parentNode.insertBefore(div,btn);
+    } else { alert(msg); return; }
+  }
+  setTimeout(function(){var e=document.getElementById(errId);if(e)e.style.display='none';},5000);
+}
+function submitTab(idx){
+  var prod=selL3[idx];
+  var isSec=isSecondaryProd(prod);
+  if(isSec){
+    var gn=($('secGameName_'+idx)||{}).value||'';
+    if(!gn.trim()){showTabError(idx,'Please enter the Game Name.');return;}
+    // Per-product required fields
+    if(prod==='Game Coins'){
+      var pn=($('secProdName_'+idx)||{}).value||'';
+      if(!pn.trim()){showTabError(idx,'Please enter the Currency Name.');return;}
+    } else if(prod==='Game Items'){
+      var pn=($('secProdName_'+idx)||{}).value||'';
+      if(!pn.trim()){showTabError(idx,'Please enter the Item Name.');return;}
+    } else if(prod==='Game Boosting'){
+      var pn=($('secProdName_'+idx)||{}).value||'';
+      if(!pn.trim()){showTabError(idx,'Please enter the Boosting Type.');return;}
+    }
+    // Delivery method + buyer info (Game Coins & Game Items)
+    if(prod==='Game Coins'||prod==='Game Items'){
+      var dm=document.querySelector('input[name="secDeliv_'+idx+'"]:checked');
+      if(!dm){showTabError(idx,'Please select a Delivery Method.');return;}
+      var cn=($('secCharName_'+idx)||{}).value||'';
+      var uid=($('secUid_'+idx)||{}).value||'';
+      var uname=($('secUname_'+idx)||{}).value||'';
+      if(!cn.trim()&&!uid.trim()&&!uname.trim()){showTabError(idx,'Please provide at least one buyer info field (Character Name, UID, or In-game Username).');return;}
+    }
+    if(!(tabRefUrls[idx]&&tabRefUrls[idx].length)){$('refHint_'+idx)&&$('refHint_'+idx).classList.remove('hidden');showTabError(idx,'Please add at least one reference URL.');return;}
+  }else{
+    var brand=($('tabBrand_'+idx)||{}).value||'';
+    if(!brand.trim()){showTabError(idx,'Please enter a Brand Name.');return;}
+    if(!(tabRegions[idx]&&tabRegions[idx].length)){showTabError(idx,'Please select at least one region.');return;}
+    if(!(tabRefUrls[idx]&&tabRefUrls[idx].length)){$('refHint_'+idx)&&$('refHint_'+idx).classList.remove('hidden');showTabError(idx,'Please add at least one reference URL.');return;}
+  }
+  var payload=isSec?collectSecondaryTabData(idx):collectTabData(idx);
+  var btn=document.querySelector('.tab-submit-btn');if(btn){btn.disabled=true;btn.textContent='Submitting...';}
+  fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+    .then(function(){
+      if(submittedTabs.indexOf(idx)===-1)submittedTabs.push(idx);
+      var pct=Math.round(60+(submittedTabs.length/selL3.length)*35);
+      $('progressFill').style.width=pct+'%';updateTabProgress();renderTabBar();renderTabContent(idx);
+      if(submittedTabs.length===selL3.length)setTimeout(goToStep4,1200);
+    })
+    .catch(function(){if(btn){btn.disabled=false;btn.textContent='Submit '+prod+' →';}alert('Submission failed. Please check your connection and try again.');});
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+function goToStep4(){
+  $('step3Wrap').classList.add('hidden');$('step4Wrap').classList.remove('hidden');
+  $('pstep3').classList.remove('active');$('pstep3').classList.add('done');$('pstep4').classList.add('active');
+  $('progressFill').style.width='100%';
+  var isResub=!!resubmitSid;
+  $('doneTitle').textContent=isResub?'Submission updated!':'All requests submitted!';
+  $('doneSummaryText').innerHTML=isResub
+    ?'Your updated submission has been sent to the BD team. You\'ll be notified at <strong>'+esc($('sellerEmail').value)+'</strong>.'
+    :'All <strong>'+selL3.length+'</strong> product request'+(selL3.length>1?'s have':' has')+' been sent to the BD team for review. You\'ll be notified at <strong>'+esc($('sellerEmail').value)+'</strong>.';
+  // E11 — show reference info
+  var refBox=$('doneRefBox');
+  if(isResub){
+    refBox.innerHTML='<strong>Reference ID:</strong> '+esc(resubmitSid)
+      +'<br><span style="color:#6b7280;font-size:12px;">Keep this for your records. The BD team will review your update shortly.</span>';
+    refBox.classList.remove('hidden');
+  } else {
+    // For new submissions, the IDs are generated server-side; show a helpful note instead
+    refBox.innerHTML='<strong>What happens next?</strong>'
+      +'<br>The BD team will review your request and reach out within 3–5 business days.'
+      +'<br><span style="color:#6b7280;font-size:12px;">A confirmation will be sent to your email once processing begins.</span>';
+    refBox.classList.remove('hidden');
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function resetAll(){
+  // Clear resubmit URL params so a new submission doesn't accidentally overwrite the old one
+  if(resubmitSid){
+    resubmitSid=''; resubmitToken=''; resubmitFlagged=[];
+    try{ window.history.replaceState({},'',window.location.pathname); }catch(e){}
+  }
+  selL1=[];selL2=[];selL3=[];activeTab=0;submittedTabs=[];tabStates={};tabRegions={};tabTiers={};tierCounters={};denomCounts={};entryFieldCounts={};tabRefUrls={};tabRefImgs={};resubmitData=null;
+  $('step4Wrap').classList.add('hidden');$('step3Wrap').classList.add('hidden');$('step2Wrap').classList.add('hidden');$('step1Wrap').classList.remove('hidden');
+  $('l2Card').classList.add('hidden');$('l3Card').classList.add('hidden');$('selSummaryCard').classList.add('hidden');
+  $('l1Grid').querySelectorAll('.layer-btn').forEach(function(b){b.classList.remove('selected');b.querySelector('.lb-check').textContent='';});
+  $('sellerUsername').value='';$('sellerEmail').value='';
+  ['pstep1','pstep2','pstep3','pstep4'].forEach(function(id){$(id).classList.remove('active','done');});
+  $('pstep1').classList.add('active');$('progressFill').style.width='8%';window.scrollTo({top:0,behavior:'smooth'});
+}
+function backToStep1(){
+  $('step2Wrap').classList.add('hidden');$('step1Wrap').classList.remove('hidden');
+  $('pstep2').classList.remove('active','done');$('pstep1').classList.remove('done');$('pstep1').classList.add('active');
+  $('progressFill').style.width='8%';window.scrollTo({top:0,behavior:'smooth'});
+}
+function backToStep2(){
+  $('step3Wrap').classList.add('hidden');$('step2Wrap').classList.remove('hidden');
+  $('pstep3').classList.remove('active','done');$('pstep2').classList.remove('done');$('pstep2').classList.add('active');
+  $('progressFill').style.width='45%';window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// RESUBMIT / EDIT MODE
+// ═════════════════════════════════════════════════════════════════════════════
+var resubmitData=null;
+
+function initResubmitMode(){
+  if(!resubmitSid||!resubmitToken)return;
+  // Hide back button in edit mode (can't go back to step1/2)
+  var bb=$('step3BackBtn');if(bb)bb.classList.add('hidden');
+
+  var loader=document.createElement('div');loader.id='resubLoader';
+  loader.style.cssText='position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:\'Inter\',sans-serif;';
+  loader.innerHTML='<div style="font-size:40px;margin-bottom:18px;">⏳</div>'
+    +'<div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px;">Loading your submission...</div>'
+    +'<div style="font-size:13px;color:var(--muted);">Please wait a moment.</div>';
+  document.body.appendChild(loader);
+
+  var controller=typeof AbortController!=='undefined'?new AbortController():null;
+  var timeoutId=controller?setTimeout(function(){controller.abort();},15000):null;
+  function showFetchError(msg){
+    loader.innerHTML='<div style="text-align:center;max-width:360px;padding:20px;">'
+      +'<div style="font-size:40px;margin-bottom:16px;">⚠️</div>'
+      +'<div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px;">'+esc(msg)+'</div>'
+      +'<div style="font-size:13px;color:var(--muted);margin-bottom:16px;">Please try again or check that your link is correct.</div>'
+      +'<button onclick="location.reload()" style="padding:10px 24px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-family:\'Inter\',sans-serif;font-size:14px;font-weight:600;cursor:pointer;">Retry</button></div>';
+  }
+  fetch(SCRIPT_URL+'?action=getSubmission&id='+encodeURIComponent(resubmitSid)+'&token='+encodeURIComponent(resubmitToken),
+    controller?{signal:controller.signal}:{}
+  )
+    .then(function(r){if(timeoutId)clearTimeout(timeoutId);return r.json();})
+    .then(function(res){
+      if(res.status!=='success'){
+        loader.innerHTML='<div style="text-align:center;max-width:360px;padding:20px;">'
+          +'<div style="font-size:40px;margin-bottom:16px;">❌</div>'
+          +'<div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px;">Cannot load your submission</div>'
+          +'<div style="font-size:13px;color:var(--muted);line-height:1.6;">'+esc(res.message||'This link may be invalid or expired.')+'</div></div>';
+        return;
+      }
+      resubmitData=res.data;
+      loader.remove();
+      autoNavigateToResubmit();
+    })
+    .catch(function(err){
+      if(timeoutId)clearTimeout(timeoutId);
+      var msg=(err&&err.name==='AbortError')?'Request timed out — server took too long to respond':'Connection error — could not reach the server';
+      showFetchError(msg);
+    });
+}
+
+function autoNavigateToResubmit(){
+  var d=resubmitData;if(!d)return;
+  // Fill step1 + step2 fields silently
+  var uEl=$('sellerUsername');if(uEl)uEl.value=d.sellerUsername||'';
+  var eEl=$('sellerEmail');if(eEl)eEl.value=d.sellerEmail||'';
+  var prod=d.productType||'';if(!prod)return;
+  selL3=[prod];
+  if(GPGC_PRODS.indexOf(prod)>-1){selL1=['Rent Time Services'];selL2=['Gaming'];}
+  else if(SECONDARY_PRODS.indexOf(prod)>-1){selL1=['Digital Products'];selL2=['Gaming'];}
+  else{
+    selL1=['Digital Products'];
+    selL2=[];
+    Object.keys(TREE).forEach(function(l1){Object.keys(TREE[l1]||{}).forEach(function(cat){if((TREE[l1][cat]||[]).indexOf(prod)>-1&&selL2.indexOf(cat)===-1)selL2.push(cat);});});
+    if(!selL2.length)selL2=['Gaming'];
+  }
+  // Navigate to step 3
+  $('step1Wrap').classList.add('hidden');$('step2Wrap').classList.add('hidden');$('step3Wrap').classList.remove('hidden');
+  ['pstep1','pstep2'].forEach(function(id){$(id).classList.remove('active');$(id).classList.add('done');});
+  $('pstep3').classList.add('active');$('progressFill').style.width='60%';
+  $('identitySummary').textContent=(d.sellerUsername||'')+' · '+(d.sellerEmail||'');
+  activeTab=0;submittedTabs=[];tabStates={};
+  // Show edit banner
+  var eb=$('editBanner');
+  if(eb){
+    eb.classList.remove('hidden');
+    var isFlagged=resubmitFlagged.length>0;
+    eb.innerHTML='<span style="font-size:22px;">✏️</span><div style="flex:1;">'
+      +'<div style="font-size:14px;font-weight:700;color:#92400e;margin-bottom:3px;">'+(isFlagged?'Please update the flagged fields':'Edit your submission — all fields are editable')+'</div>'
+      +'<div style="font-size:12px;color:#b45309;">'+(isFlagged?'Only these fields can be changed: <strong>'+resubmitFlagged.map(function(f){return esc(f.trim());}).join(', ')+'</strong>':'Your original answers are pre-filled below. Update anything and resubmit.')+'</div>'
+      +'</div>';
+  }
+  if(!configLoaded)loadFormConfig(function(){buildTabs();});else buildTabs();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── PREFILL ───────────────────────────────────────────────────────────────────
+function prefillTab(idx){
+  var d=resubmitData;if(!d)return;
+  var prod=selL3[idx];if(!prod)return;
+  if(isSecondaryProd(prod))prefillSecondaryTab(idx,d);
+  else prefillMainTab(idx,d);
+  if(resubmitFlagged.length>0)setTimeout(function(){applyFieldLocking(idx);},80);
+}
+
+function prefillMainTab(idx,d){
+  function sv(id,val){
+    if(!val)return;
+    var el=document.getElementById(id+'_'+idx)||document.getElementById(id);
+    if(!el)return;el.value=val;
+  }
+  sv('tabBrand',d.brand||d.gameName);sv('tabVariation',d.productVariation);
+  // Regions
+  if(d.region){
+    tabRegions[idx]=[];
+    var allItems=REGION_GROUPS.concat(ALL_COUNTRIES.map(function(c){return{value:c.v,label:c.l+' ('+c.v+')'};}));
+    d.region.split(',').map(function(r){return r.trim();}).filter(Boolean).forEach(function(rv){
+      var found=null;allItems.forEach(function(ri){if(ri.value===rv)found=ri;});
+      tabRegions[idx].push(found||{value:rv,label:rv});
+    });
+    updateRegionDisplay(idx);updateRegionTags(idx);
+  }
+  if(d.sharedRegion==='Yes'){var cb=$('crCheck_'+idx);if(cb){cb.checked=true;toggleCR(idx);}}
+  // Delivery method
+  if(d.deliveryMethod){
+    var foundR=null;
+    document.querySelectorAll('input[name="delivery_'+idx+'"]').forEach(function(r){if(r.value===d.deliveryMethod)foundR=r;});
+    if(foundR){foundR.checked=true;renderDeliveryFields(idx,d.deliveryMethod,selL3[idx]);setTimeout(function(){prefillDeliverySubFields(idx,d);if(resubmitFlagged.length>0)setTimeout(function(){applyFieldLocking(idx);},350);},180);}
+    else{var dm2=DELIVERY_MAP[selL3[idx]];if(dm2&&dm2.methods.length===1)setTimeout(function(){prefillDeliverySubFields(idx,d);if(resubmitFlagged.length>0)setTimeout(function(){applyFieldLocking(idx);},350);},180);}
+  }
+  // Ref URLs
+  if(d.refLink){tabRefUrls[idx]=d.refLink.split(' | ').filter(Boolean);renderRefUrls(idx);}
+}
+
+function prefillDeliverySubFields(idx,d){
+  // Entry fields
+  ['entryField1','entryField2','entryField3','entryField4','entryField5'].forEach(function(key,fi){
+    if(!d[key])return;var el=document.getElementById('ef'+(fi+1)+'_'+idx);if(el)el.value=d[key];
+  });
+  // Platforms
+  if(d.platforms){
+    var platStr=d.platforms;
+    ['PC','Xbox','PS','Nintendo'].forEach(function(p){
+      if(platStr.indexOf(p)>-1){var cb=document.querySelector('input[name="plat_'+idx+'"][value="'+p+'"]');if(cb){cb.checked=true;if(p==='PC')togglePCSub(idx);}}
+    });
+    ['Steam','Epic Games'].forEach(function(p){
+      if(platStr.indexOf(p)>-1){var cb=document.querySelector('input[name="pcPlat_'+idx+'"][value="'+p+'"]');if(cb)cb.checked=true;}
+    });
+    if(platStr.indexOf('Cross Platform')>-1){var cp=$('crossPlat_'+idx);if(cp)cp.checked=true;}
+  }
+  // Denominations
+  if(d.denominations&&d.denominations.length>0){
+    var dl=$('denomList_'+idx);
+    if(dl){
+      dl.innerHTML='';denomCounts[idx]=0;
+      d.denominations.forEach(function(denom){
+        addDenom(idx);var n=denomCounts[idx];
+        setTimeout((function(nn,dn){return function(){
+          var ptEl=document.getElementById('dPT_'+idx+'_'+nn);
+          if(!ptEl){console.warn('Denom prefill: element dPT_'+idx+'_'+nn+' not ready');return;}
+          if(dn.productType){ptEl.value=dn.productType;ptEl.dispatchEvent(new Event('change'));
+            setTimeout(function(){
+              var dsEl=document.getElementById('dDS_'+idx+'_'+nn);if(dsEl)dsEl.value=dn.dataset||'';
+              var amtEl=document.getElementById('dAmt_'+idx+'_'+nn);if(amtEl)amtEl.value=dn.amount||'';
+            },150);
+          }
+        };})(n,denom),150);
+      });
+    }
+  }
+  // Gift card product name
+  var gcEl=document.getElementById('giftCardAmt_'+idx);
+  if(gcEl&&d.denominations&&d.denominations[0])gcEl.value=d.denominations[0].amount||'';
+  var prodNameEl=document.getElementById('prodName_'+idx);
+  if(prodNameEl&&d.denominations&&d.denominations[0])prodNameEl.value=d.denominations[0].amount||'';
+}
+
+function prefillSecondaryTab(idx,d){
+  function sv2(id,val){if(!val&&val!==0)return;var el=document.getElementById(id+'_'+idx);if(el)el.value=val;}
+  sv2('secGameName',d.gameName);sv2('secProdName',d.productName);
+  sv2('secProdUnits',d.productUnits);sv2('secProdInfo',d.productInfo);
+  sv2('secRegion',d.region);sv2('secServer',d.server);sv2('secPlatform',d.platforms);
+  if(d.deliveryMethod){
+    var r=document.querySelector('input[name="secDeliv_'+idx+'"][value="'+d.deliveryMethod+'"]');
+    if(r){r.checked=true;toggleSecDelivInfo(idx);}
+  }
+  sv2('secCharName',d.characterName);sv2('secUid',d.uid);sv2('secUname',d.ingameUsername);
+  if(d.refLink){tabRefUrls[idx]=d.refLink.split(' | ').filter(Boolean);renderRefUrls(idx);}
+}
+
+// ── FIELD LOCKING (Need Info mode) ───────────────────────────────────────────
+function applyFieldLocking(idx){
+  if(!resubmitFlagged||!resubmitFlagged.length)return;
+  var tc=$('tabContent');if(!tc)return;
+  var flaggedLower=resubmitFlagged.map(function(f){return f.trim().toLowerCase();});
+  // Ensure CSS-level lock is active (cascade covers all current + future elements)
+  tc.classList.add('form-locked');
+  // Reset: clear any previously unlocked fl-unlocked classes before re-evaluating
+  tc.querySelectorAll('.fl-unlocked').forEach(function(el){el.classList.remove('fl-unlocked');});
+  // Also lock at JS level: disable inputs (prevents keyboard nav to locked fields)
+  tc.querySelectorAll('input,select,textarea').forEach(function(el){el.disabled=true;});
+  tc.querySelectorAll('.denom-rows-wrap').forEach(function(el){el.classList.add('locked');});
+  // Unlock flagged sections
+  flaggedLower.forEach(function(label){unlockSection(idx,label,tc);});
+  // Always keep submit button enabled
+  var sb=tc.querySelector('.tab-submit-btn');if(sb){sb.disabled=false;sb.style.pointerEvents='';sb.style.opacity='';}
+  // Visual highlight: add yellow border + flag note to every now-enabled input/select/textarea
+  tc.querySelectorAll('input:not([type=file]),select,textarea').forEach(function(el){
+    if(el.disabled||el.classList.contains('fi-flagged'))return;
+    if(el.type==='submit'||el.classList.contains('tab-submit-btn'))return;
+    el.classList.add('fi-flagged');
+    // Insert "⚑ Update required" chip before the element, once per element
+    if(!el.dataset.flagNoted){
+      el.dataset.flagNoted='1';
+      var note=document.createElement('div');
+      note.className='fi-flagged-note';
+      note.innerHTML='<span>⚑</span><span>Update required</span>';
+      if(el.parentNode)el.parentNode.insertBefore(note,el);
+    }
+  });
+  // Re-apply locking when delivery method changes (new sub-fields are rendered)
+  tc.querySelectorAll('input[name="delivery_'+idx+'"],input[name="secDeliv_'+idx+'"]').forEach(function(r){
+    r.removeEventListener('change',r._lockHandler);
+    r._lockHandler=function(){setTimeout(function(){applyFieldLocking(idx);},180);};
+    r.addEventListener('change',r._lockHandler);
+  });
+}
+
+function unlockSection(idx,label,tc){
+  var isSec=selL3[idx]&&isSecondaryProd(selL3[idx]);
+  function en(sel){try{tc.querySelectorAll(sel).forEach(function(el){el.disabled=false;el.classList.add('fl-unlocked');el.style.pointerEvents='';el.style.opacity='';el.style.cursor='';});}catch(e){}}
+  function enEl(el){if(!el)return;el.disabled=false;el.classList.add('fl-unlocked');el.style.pointerEvents='';el.style.opacity='';el.style.cursor='';}
+  function enWrap(el){if(!el)return;el.classList.add('fl-unlocked');el.style.pointerEvents='';el.style.opacity='';el.querySelectorAll('*').forEach(function(c){c.classList.add('fl-unlocked');c.style.pointerEvents='';c.style.opacity='';try{if('disabled'in c)c.disabled=false;}catch(e){}});}
+  // Show the hidden delivery-info section in secondary form (contains UID/CharName/Username)
+  function showDelivInfo(){var di=$('secDelivInfo_'+idx);if(di)di.classList.remove('hidden');}
+
+  if(label==='brand / game name'||label==='brand name'){en('#tabBrand_'+idx);}
+  else if(label==='series / variation'||label==='product variation'){en('#tabVariation_'+idx);}
+  else if(label==='region'){
+    // Secondary market uses a plain text input; main market uses the fancy dropdown
+    if(isSec){en('#secRegion_'+idx);}
+    else{
+      enWrap($('regionDropWrap_'+idx));en('#crCheck_'+idx);enEl($('crToggle_'+idx));enWrap($('regionTags_'+idx));
+      // Also re-enable tier region rows (btn-remove + dropdowns inside tierList) and the Add Tier button
+      enWrap($('tierList_'+idx));enEl($('addTierBtn_'+idx));
+    }
+  }
+  else if(label==='delivery method'){
+    en('input[name="delivery_'+idx+'"]');en('input[name="secDeliv_'+idx+'"]');
+    var dfWrap=$('deliveryFields_'+idx);
+    if(dfWrap){
+      // Must remove 'locked' CSS class from denom wraps before enWrap, otherwise
+      // the CSS class pointer-events:none overrides the cleared inline style
+      dfWrap.querySelectorAll('.denom-rows-wrap').forEach(function(el){el.classList.remove('locked');});
+      enWrap(dfWrap);
+    }
+    if(isSec){showDelivInfo();enWrap($('secDelivInfo_'+idx));}
+  }
+  else if(label==='denominations'){
+    var drw=$('denomRowsWrap_'+idx);
+    if(drw){
+      drw.classList.remove('locked');enWrap(drw);
+      // applyAll checkbox lives in a sibling (.denom-col-headers), outside the wrap — re-enable explicitly
+      var aa=$('applyAll_'+idx);if(aa)aa.disabled=false;
+      // keyCheck / keyRow if present
+      var kc=$('keyCheck_'+idx);if(kc)kc.disabled=false;
+      var kr=$('keyRow_'+idx);if(kr){kr.style.pointerEvents='';kr.style.opacity='';}
+    }
+  }
+  else if(label==='reference url'||label==='reference urls'){
+    en('#refUrlInput_'+idx);enWrap($('refUrlList_'+idx));
+    tc.querySelectorAll('.ref-url-pill-rm').forEach(function(e){e.style.pointerEvents='';e.style.opacity='';});
+  }
+  else if(label==='reference image'||label==='reference images'){enWrap($('refZone_'+idx));}
+  else if(label==='platforms'||label==='platform'){
+    if(isSec){en('#secServer_'+idx);}  // secondary market stores platform/server in same field
+    else{en('input[name="plat_'+idx+'"]');en('input[name="pcPlat_'+idx+'"]');en('#crossPlat_'+idx);enWrap($('pcSub_'+idx));}
+  }
+  else if(label==='cross-platform'){en('#crossPlat_'+idx);enWrap($('pcSub_'+idx));}
+  else if(label==='entry fields'){enWrap($('entryContainer_'+idx));}
+  // Individual entry fields (admin can flag just one)
+  else if(label==='entry field 1'){enEl(document.getElementById('ef1_'+idx));}
+  else if(label==='entry field 2'){enEl(document.getElementById('ef2_'+idx));}
+  else if(label==='entry field 3'){enEl(document.getElementById('ef3_'+idx));}
+  else if(label==='entry field 4'){enEl(document.getElementById('ef4_'+idx));}
+  else if(label==='entry field 5'){enEl(document.getElementById('ef5_'+idx));}
+  else if(label==='account type'){en('input[name="acctType_'+idx+'"]');}
+  // Main market product name (Activation Links → prodName; Gift Cards → giftCardAmt)
+  else if(label==='product name'&&!isSec){
+    enEl(document.getElementById('prodName_'+idx));
+    enEl(document.getElementById('giftCardAmt_'+idx));
+  }
+  // ── Secondary Market ─────────────────────────────────────────────────────────
+  else if(label==='game name'){
+    if(isGPGCProd(selL3[idx])){enEl(document.getElementById('ef1_'+idx));}
+    else{en('#secGameName_'+idx);}
+  }
+  else if((label==='product name'||label==='account name'||label==='service name'||label==='currency name'||label==='item name'||label==='skin name')&&isSec){en('#secProdName_'+idx);}
+  else if(label==='product info'||label==='additional info'){en('#secProdInfo_'+idx);}
+  // Admin sends 'Product Units'; form labels it 'Currency Units' — handle both
+  else if(label==='product units'||label==='currency units'){en('#secProdUnits_'+idx);}
+  else if(label==='server'){en('#secServer_'+idx);}
+  // Delivery-info sub-fields: must reveal the container before enabling
+  else if(label==='character name'){showDelivInfo();en('#secCharName_'+idx);}
+  else if(label==='uid'||label==='uid / player id'){showDelivInfo();en('#secUid_'+idx);}
+  else if(label==='in-game username'||label==='ingame username'){showDelivInfo();en('#secUname_'+idx);}
+  // ── GPGC (Game Name = ef1, Service Details = ef2) ────────────────────────────
+  else if(label==='service details'){
+    if(isGPGCProd(selL3[idx])){enEl(document.getElementById('ef2_'+idx));}
+    else{en('#secProdInfo_'+idx);}
+  }
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+loadFormConfig(null);
+$('sellerUsername').addEventListener('input',function(){this.classList.remove('field-error');$('usernameErr').style.display='none';});
+$('sellerEmail').addEventListener('input',function(){this.classList.remove('field-error');$('emailErr').style.display='none';});
+
+if(resubmitSid&&resubmitToken){initResubmitMode();}
+</script>
+</body>
+</html>
